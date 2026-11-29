@@ -6,18 +6,19 @@ Framework: FastAPI + SQLite + Jinja2
 """
 
 import sqlite3
+from urllib.parse import quote_plus
 
 from fastapi import APIRouter, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from database import get_connection
+from database import BASE_DIR, get_connection
 from services.recommender_engine import RecommenderEngine
 
 
 router = APIRouter(tags=["Katalog Buku"])
 
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 # Engine rekomendasi FR-04
 recommender = RecommenderEngine()
@@ -203,7 +204,7 @@ def add_book(
             ))
 
         return RedirectResponse(
-            url="/katalog?success=Buku berhasil ditambahkan",
+            url=f"/katalog?success={quote_plus('Buku berhasil ditambahkan')}",
             status_code=303
         )
 
@@ -280,7 +281,7 @@ def edit_book(
             ))
 
         return RedirectResponse(
-            url="/katalog?success=Buku berhasil diperbarui",
+            url=f"/katalog?success={quote_plus('Buku berhasil diperbarui')}",
             status_code=303
         )
 
@@ -320,7 +321,7 @@ def delete_book(book_id: int):
             """, (book_id,))
 
         return RedirectResponse(
-            url="/katalog?success=Buku berhasil dihapus",
+            url=f"/katalog?success={quote_plus('Buku berhasil dihapus')}",
             status_code=303
         )
 

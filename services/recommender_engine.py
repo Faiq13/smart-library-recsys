@@ -72,7 +72,7 @@ class RecommenderEngine:
         items = [
             self._book_payload(
                 row,
-                row["_score"],
+                max(0.0, min(1.0, row["_score"])),
                 f"Mirip dengan buku pilihan pada tema {selected['category']} dan konteks sinopsis.",
             )
             for _, row in ranked.iterrows()
@@ -94,13 +94,13 @@ class RecommenderEngine:
             raise ValueError("Belum ada data buku")
         with get_connection() as connection:
             history = pd.read_sql_query(
-                "SELECT book_id FROM borrowings WHERE user_id = ? ORDER BY borrowed_at",
+                "SELECT book_id FROM borrowings WHERE user_id = ? AND status IN ('dipinjam', 'dikembalikan') ORDER BY borrowed_at",
                 connection,
                 params=(user_id,),
             )
             user = connection.execute("SELECT id, name, role FROM users WHERE id = ?", (user_id,)).fetchone()
             popularity = pd.read_sql_query(
-                "SELECT book_id, COUNT(*) AS borrow_count FROM borrowings GROUP BY book_id",
+                "SELECT book_id, COUNT(*) AS borrow_count FROM borrowings WHERE status IN ('dipinjam', 'dikembalikan') GROUP BY book_id",
                 connection,
             )
         if user is None:
@@ -115,10 +115,13 @@ class RecommenderEngine:
             ranked = candidates.merge(popularity, left_on="id", right_on="book_id", how="left")
             ranked["borrow_count"] = ranked["borrow_count"].fillna(0)
             ranked = ranked.sort_values(["borrow_count", "id"], ascending=[False, True]).head(limit)
+            max_borrow = float(popularity["borrow_count"].max()) if not popularity.empty else 1.0
+            if pd.isna(max_borrow) or max_borrow <= 0:
+                max_borrow = 1.0
             items = [
                 self._book_payload(
                     row,
-                    min(float(row["borrow_count"]) / max(float(popularity["borrow_count"].max() or 1), 1), 1.0),
+                    max(0.0, min(1.0, float(row["borrow_count"]) / max_borrow)),
                     "Fallback buku populer karena user belum memiliki riwayat peminjaman.",
                 )
                 for _, row in ranked.iterrows()
@@ -129,13 +132,13 @@ class RecommenderEngine:
             history_indices = books.index[books["id"].isin(seen_ids)].tolist()
             candidate_indices = candidates.index.tolist()
             profile = matrix[history_indices].mean(axis=0)
-            scores = cosine_similarity(profile.A, matrix[candidate_indices]).ravel()
+            scores = cosine_similarity(getattr(profile, "A", profile), matrix[candidate_indices]).ravel()
             candidates["_score"] = scores
             ranked = candidates.sort_values(["_score", "id"], ascending=[False, True]).head(limit)
             items = [
                 self._book_payload(
                     row,
-                    row["_score"],
+                    max(0.0, min(1.0, float(row["_score"]))),
                     "Cocok dengan profil kategori dan topik dari riwayat pinjaman user.",
                 )
                 for _, row in ranked.iterrows()

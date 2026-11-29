@@ -1,11 +1,27 @@
 """SQLite connection and schema management for Smart Library RecSys."""
 
+import os
 from pathlib import Path
+import shutil
 import sqlite3
 from typing import Iterator
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_PATH = BASE_DIR / "library.db"
+_SOURCE_DATABASE_PATH = BASE_DIR / "library.db"
+
+
+def resolve_database_path(tmp_path_override: Path | None = None) -> Path:
+    """Resolve SQLite path; on Vercel, copy bundled DB to writable /tmp once."""
+    if os.environ.get("VERCEL"):
+        # Vercel's deployed bundle is read-only. /tmp is writable per invocation.
+        target_path = tmp_path_override or Path("/tmp/library.db")
+        if not target_path.exists() and _SOURCE_DATABASE_PATH.exists():
+            shutil.copy2(_SOURCE_DATABASE_PATH, target_path)
+        return target_path
+    return _SOURCE_DATABASE_PATH
+
+
+DATABASE_PATH = resolve_database_path()
 
 
 def get_connection() -> sqlite3.Connection:

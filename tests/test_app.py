@@ -1,0 +1,334 @@
+"""Automated unit, DS component, and integration tests for Smart Library RecSys."""
+
+from datetime import date, timedelta
+from pathlib import Path
+import shutil
+import sqlite3
+
+from fastapi.testclient import TestClient
+import pytest
+
+import database
+from main import app
+from routers.circulation import FINE_PER_DAY, _ensure_circulation_schema
+from services.recommender_engine import RecommenderEngine
+
+
+@pytest.fixture()
+def isolated_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Copy library.db into an isolated temporary path so tests never mutate repo data."""
+    test_db = tmp_path / "test_library.db"
+    source_db = Path(__file__).resolve().parent.parent / "library.db"
+    if source_db.exists():
+        shutil.copy2(source_db, test_db)
+    monkeypatch.setattr(database, "DATABASE_PATH", test_db)
+    database.init_db()
+    _ensure_circulation_schema()
+    return test_db
+
+
+@pytest.fixture()
+def empty_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Create a fresh empty SQLite database with schema initialized."""
+    test_db = tmp_path / "empty_library.db"
+    monkeypatch.setattr(database, "DATABASE_PATH", test_db)
+    database.init_db()
+    _ensure_circulation_schema()
+    return test_db
+
+
+# =====================================================================
+# 1. Vercel Serverless Compatibility Test
+# =====================================================================
+
+
+def test_vercel_database_path_copies_to_tmp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    source_db = tmp_path / "bundled.db"
+    sqlite3.connect(source_db).close()
+    fake_tmp_db = tmp_path / "tmp_library.db"
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setattr(database, "_SOURCE_DATABASE_PATH", source_db)
+    monkeypatch.setattr(database, "VERCEL_TMP_DATABASE_PATH", fake_tmp_db, raising=False)
+
+    # Verify behavior via a clean copy helper when /tmp/library.db does not exist yet
+    resolved = database.resolve_database_path(tmp_path_override=fake_tmp_db)
+    assert resolved == fake_tmp_db
+    assert fake_tmp_db.exists()
+
+
+# =====================================================================
+# 2. Unit & Data Science Component Tests (RecommenderEngine)
+# =====================================================================
+
+
+def test_recommender_history_based_user(isolated_db: Path):
+    engine = RecommenderEngine()
+    result = engine.user_recommendations(user_id=1, limit=5)
+
+    assert result["mode"] == "history-based"
+    assert result["user"]["user_id"] == 1
+    assert result["history_count"] > 0
+    assert 1 <= len(result["recommendations"]) <= 5
+
+    with database.get_connection() as conn:
+        seen_ids = {
+            row["book_id"]
+            for row in conn.execute(
+                "SELECT book_id FROM borrowings WHERE user_id = ? AND status IN ('dipinjam', 'dikembalikan')",
+                (1,),
+            ).fetchall()
+        }
+
+    for item in result["recommendations"]:
+        assert item["book_id"] not in seen_ids
+        assert 0.0 <= item["score"] <= 1.0
+        assert 0.0 <= item["score_percent"] <= 100.0
+
+
+def test_recommender_cold_start_popular_fallback(isolated_db: Path):
+    engine = RecommenderEngine()
+    # User 7 (petugas) has no borrowing history in seed_data.py
+    result = engine.user_recommendations(user_id=7, limit=5)
+
+    assert result["mode"] == "popular-fallback"
+    assert result["user"]["user_id"] == 7
+    assert result["history_count"] == 0
+    assert len(result["recommendations"]) == 5
+
+    for item in result["recommendations"]:
+        assert 0.0 <= item["score"] <= 1.0
+        assert 0.0 <= item["score_percent"] <= 100.0
+
+
+def test_recommender_popular_fallback_without_borrowings_has_no_nan(empty_db: Path):
+    with database.get_connection() as conn:
+        conn.execute(
+            "INSERT INTO users (id, name, email, role) VALUES (1, 'User Baru', 'baru@example.com', 'anggota')"
+        )
+        conn.execute(
+            "INSERT INTO books (id, title, author, category, synopsis, stock, total_stock) "
+            "VALUES (1, 'Clean Code', 'Robert Martin', 'Teknologi', 'Panduan menulis kode bersih.', 3, 3)"
+        )
+        conn.commit()
+
+    engine = RecommenderEngine()
+    result = engine.user_recommendations(user_id=1, limit=5)
+
+    assert result["mode"] == "popular-fallback"
+    assert len(result["recommendations"]) == 1
+    assert result["recommendations"][0]["score"] == 0.0
+
+
+def test_recommender_content_based_similar_books_and_score_range(isolated_db: Path):
+    engine = RecommenderEngine()
+    # Book 40 is Clean Code (Teknologi)
+    result = engine.similar_books(book_id=40, limit=5)
+
+    assert result["mode"] == "content-based"
+    assert result["source_book"]["book_id"] == 40
+    assert len(result["recommendations"]) == 5
+
+    returned_ids = [item["book_id"] for item in result["recommendations"]]
+    assert 40 not in returned_ids
+
+    for item in result["recommendations"]:
+        assert 0.0 <= item["score"] <= 1.0
+        assert 0.0 <= item["score_percent"] <= 100.0
+
+    scores = [item["score"] for item in result["recommendations"]]
+    assert scores == sorted(scores, reverse=True)
+
+
+# =====================================================================
+# 3. End-to-End Integration Tests
+# =====================================================================
+
+
+def test_full_end_to_end_user_journey_and_recsys_shift(isolated_db: Path):
+    client = TestClient(app)
+
+    # 1. Registrasi anggota baru
+    reg_res = client.post(
+        "/auth/register",
+        data={
+            "name": "Budi Integrasi",
+            "email": "budi.integrasi@example.com",
+            "password": "password123",
+            "confirm_password": "password123",
+        },
+        follow_redirects=False,
+    )
+    assert reg_res.status_code == 303
+    assert reg_res.headers["location"].startswith("/auth/login?success=")
+
+    with database.get_connection() as conn:
+        user_row = conn.execute(
+            "SELECT id, role FROM users WHERE email = ?",
+            ("budi.integrasi@example.com",),
+        ).fetchone()
+    assert user_row is not None
+    assert user_row["role"] == "anggota"
+    new_user_id = user_row["id"]
+
+    # Verifikasi user baru awalnya berada pada mode popular-fallback
+    initial_rec_res = client.get(f"/api/recommendations/user/{new_user_id}")
+    assert initial_rec_res.status_code == 200
+    initial_rec = initial_rec_res.json()
+    assert initial_rec["mode"] == "popular-fallback"
+    assert initial_rec["history_count"] == 0
+
+    # 2. Login sebagai anggota
+    login_res = client.post(
+        "/auth/login",
+        data={"email": "budi.integrasi@example.com", "password": "password123"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 303
+    assert login_res.headers["location"] == "/rekomendasi"
+    assert login_res.cookies.get("user_role") == "anggota"
+
+    # 3. Tambah buku baru ke katalog (Teknologi / Sistem Terdistribusi)
+    add_book_res = client.post(
+        "/katalog/tambah",
+        data={
+            "title": "Arsitektur Microservices Python",
+            "author": "Faiq Engineer",
+            "category": "Teknologi",
+            "synopsis": "Panduan membangun layanan FastAPI terdistribusi, basis data SQLite, dan deployment cloud.",
+            "stock": 2,
+        },
+        follow_redirects=False,
+    )
+    assert add_book_res.status_code == 303
+    assert add_book_res.headers["location"].startswith("/katalog?success=")
+
+    with database.get_connection() as conn:
+        book_row = conn.execute(
+            "SELECT id, stock FROM books WHERE title = ?",
+            ("Arsitektur Microservices Python",),
+        ).fetchone()
+    assert book_row is not None
+    assert book_row["stock"] == 2
+    new_book_id = book_row["id"]
+
+    # Pastikan /katalog/{book_id} aman memanggil similar_books dan menampilkannya
+    detail_res = client.get(f"/katalog/{new_book_id}")
+    assert detail_res.status_code == 200
+    assert "Arsitektur Microservices Python" in detail_res.text
+    assert "Buku Serupa" in detail_res.text
+
+    # 4. Ajukan peminjaman -> status 'menunggu', stok masih 2
+    borrow_res = client.post(
+        "/sirkulasi/pinjam",
+        data={"user_id": new_user_id, "book_id": new_book_id},
+        follow_redirects=False,
+    )
+    assert borrow_res.status_code == 303
+
+    with database.get_connection() as conn:
+        borrowing = conn.execute(
+            "SELECT id, status FROM borrowings WHERE user_id = ? AND book_id = ?",
+            (new_user_id, new_book_id),
+        ).fetchone()
+        stock_before_approve = conn.execute(
+            "SELECT stock FROM books WHERE id = ?",
+            (new_book_id,),
+        ).fetchone()["stock"]
+    assert borrowing is not None
+    assert borrowing["status"] == "menunggu"
+    assert stock_before_approve == 2
+    borrowing_id = borrowing["id"]
+
+    # Verifikasi setujui -> status 'dipinjam', stok berkurang menjadi 1
+    approve_res = client.post(
+        f"/sirkulasi/verifikasi/{borrowing_id}",
+        data={"action": "setujui"},
+        follow_redirects=False,
+    )
+    assert approve_res.status_code == 303
+
+    with database.get_connection() as conn:
+        approved_borrowing = conn.execute(
+            "SELECT status FROM borrowings WHERE id = ?",
+            (borrowing_id,),
+        ).fetchone()
+        stock_after_approve = conn.execute(
+            "SELECT stock FROM books WHERE id = ?",
+            (new_book_id,),
+        ).fetchone()["stock"]
+    assert approved_borrowing["status"] == "dipinjam"
+    assert stock_after_approve == 1
+
+    # 5. Simulasikan keterlambatan 3 hari lalu proses pengembalian & denda
+    overdue_days = 3
+    past_due = date.today() - timedelta(days=overdue_days)
+    past_borrowed = past_due - timedelta(days=7)
+    with database.get_connection() as conn:
+        conn.execute(
+            "UPDATE borrowings SET borrowed_at = ?, due_date = ? WHERE id = ?",
+            (past_borrowed.isoformat(), past_due.isoformat(), borrowing_id),
+        )
+        conn.commit()
+
+    return_res = client.post(
+        f"/sirkulasi/kembali/{borrowing_id}",
+        follow_redirects=False,
+    )
+    assert return_res.status_code == 303
+    assert "6.000" in return_res.headers["location"]
+
+    with database.get_connection() as conn:
+        returned_borrowing = conn.execute(
+            "SELECT status, returned_at, fine FROM borrowings WHERE id = ?",
+            (borrowing_id,),
+        ).fetchone()
+        stock_after_return = conn.execute(
+            "SELECT stock FROM books WHERE id = ?",
+            (new_book_id,),
+        ).fetchone()["stock"]
+    assert returned_borrowing["status"] == "dikembalikan"
+    assert returned_borrowing["returned_at"] == date.today().isoformat()
+    assert returned_borrowing["fine"] == overdue_days * FINE_PER_DAY
+    assert stock_after_return == 2
+
+    # 6. Verifikasi perubahan rekomendasi user setelah meminjam buku Teknologi
+    updated_rec_res = client.get(f"/api/recommendations/user/{new_user_id}")
+    assert updated_rec_res.status_code == 200
+    updated_rec = updated_rec_res.json()
+    assert updated_rec["mode"] == "history-based"
+    assert updated_rec["history_count"] == 1
+
+    recommended_ids = [item["book_id"] for item in updated_rec["recommendations"]]
+    assert new_book_id not in recommended_ids
+    assert any(item["category"] == "Teknologi" for item in updated_rec["recommendations"])
+    for item in updated_rec["recommendations"]:
+        assert 0.0 <= item["score"] <= 1.0
+
+    # Verifikasi analitik & export CSV tetap berjalan mulus pasca transaksi
+    assert client.get("/analytics/laporan").status_code == 200
+    assert client.get("/analytics/laporan/export-csv").status_code == 200
+
+
+def test_petugas_login_shows_anggota_navigation(isolated_db: Path):
+    client = TestClient(app)
+
+    # Login sebagai petugas bawaan (seed_data.py: rifa@example.com, password fallback '123456')
+    login_res = client.post(
+        "/auth/login",
+        data={"email": "rifa@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 303
+    assert login_res.headers["location"] == "/auth/anggota"
+
+    # Akses halaman lain (mis. /katalog) dengan cookie petugas -> sidebar punya link /auth/anggota
+    catalog_res = client.get("/katalog")
+    assert catalog_res.status_code == 200
+    assert 'href="/auth/anggota"' in catalog_res.text
+    assert "Manajemen Anggota" in catalog_res.text
+
+    # Akses /auth/anggota berhasil
+    anggota_res = client.get("/auth/anggota")
+    assert anggota_res.status_code == 200
+    assert "Manajemen Data Anggota" in anggota_res.text
