@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page_title|default('Smart Library RecSys') }}</title>
-  <script src="https://cdn.tailwindcss.com" defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
 <body class="min-h-screen">
@@ -19,15 +20,15 @@
         <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Modul sistem</p>
         <div class="space-y-1">
           <a class="module-link block rounded-md px-3 py-3 text-sm" href="/rekomendasi" {% if active_page == 'recommendations' %}aria-current="page"{% endif %}>Rekomendasi Buku</a>
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/katalog" {% if active_page == 'catalog' %}aria-current="page"{% endif %}>Katalog Buku <span class="text-xs text-[var(--muted)]">(Dhia)</span></a>
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/sirkulasi" {% if active_page == 'circulation' %}aria-current="page"{% endif %}>Sirkulasi <span class="text-xs text-[var(--muted)]">(Wildan)</span></a>
+          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/katalog" {% if active_page == 'catalog' %}aria-current="page"{% endif %}>Katalog Buku</a>
+          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/sirkulasi" {% if active_page == 'circulation' %}aria-current="page"{% endif %}>Sirkulasi Buku</a>
           {% set is_anggota_page = request is defined and request.url.path.startswith('/auth/anggota') %}
           {% set session_role = request.cookies.get('user_role') if request is defined else None %}
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/auth/login" {% if active_page == 'auth' and not is_anggota_page %}aria-current="page"{% endif %}>Akun & Auth <span class="text-xs text-[var(--muted)]">(Rifa)</span></a>
+          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/auth/login" {% if active_page == 'auth' and not is_anggota_page %}aria-current="page"{% endif %}>Akun & Auth</a>
           {% if session_role in ('petugas', 'pengelola') %}
           <a class="module-link block rounded-md px-3 py-3 text-sm" href="/auth/anggota" {% if is_anggota_page %}aria-current="page"{% endif %}>Manajemen Anggota</a>
           {% endif %}
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/analytics/laporan" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>Analitik <span class="text-xs text-[var(--muted)]">(Azrur)</span></a>
+          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/analytics/laporan" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>Laporan & Analitik</a>
         </div>
       </nav>
     </aside>
