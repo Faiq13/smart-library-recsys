@@ -88,7 +88,13 @@ def analytics_dashboard(request: Request):
     # 1. Perhitungan Kartu KPI
     total_book_titles = int(len(books_df))
     total_available_stock = int(books_df["stock"].sum()) if not books_df.empty else 0
+    total_catalog_stock = int(books_df["total_stock"].sum()) if not books_df.empty else 0
+    categories_count = int(books_df["category"].nunique()) if not books_df.empty else 0
     total_transactions = int(len(borrowings_df))
+    active_loans = int((borrowings_df["status"] == "dipinjam").sum()) if not borrowings_df.empty else 0
+    returned_loans = int((borrowings_df["status"] == "dikembalikan").sum()) if not borrowings_df.empty else 0
+    pending_loans = int((borrowings_df["status"] == "menunggu").sum()) if not borrowings_df.empty else 0
+    overdue_count = int((borrowings_df["overdue_days"] > 0).sum()) if not borrowings_df.empty else 0
     total_fines_collected = int(borrowings_df["fine_amount"].sum()) if not borrowings_df.empty else 0
 
     # Format nominal rupiah (contoh: Rp 142.000)
@@ -147,7 +153,13 @@ def analytics_dashboard(request: Request):
         "kpi": {
             "total_book_titles": total_book_titles,
             "total_available_stock": total_available_stock,
+            "total_catalog_stock": total_catalog_stock,
+            "categories_count": categories_count,
             "total_transactions": total_transactions,
+            "active_loans": active_loans,
+            "returned_loans": returned_loans,
+            "pending_loans": pending_loans,
+            "overdue_count": overdue_count,
             "total_fines": formatted_total_fines,
         },
         "chart_category": {

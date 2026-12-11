@@ -1,245 +1,187 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="space-y-8">
+  <!-- Navigasi Kembali -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="/katalog" class="sp-btn-sm sp-btn-secondary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      <span>Kembali ke katalog</span>
+    </a>
 
-    <!-- NAVIGASI KEMBALI -->
-    <div>
-        <a href="/katalog"
-           class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--teal)] hover:underline">
-            ← Kembali ke Katalog
-        </a>
+    <span class="sp-call-no">KAT·{{ "%03d"|format(book['id']) }}</span>
+  </div>
+
+  <!-- Kartu Utama Informasi Detail Buku (Monograph Index Sheet) -->
+  <section aria-labelledby="book-detail-heading" class="sp-panel overflow-hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-12">
+      <!-- Lembar Indeks Monograf Kiri -->
+      <div class="flex flex-col justify-between border-b border-[var(--sp-line)] border-l-4 border-l-[var(--sp-accent)] bg-[var(--sp-surface-subtle)] p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="sp-call-tag">{{ book['category'] }}</span>
+          {% if book['stock'] > 0 %}
+          <span class="sp-status text-xs text-[var(--sp-positive-ink)]">
+            <span class="sp-dot sp-dot--positive" aria-hidden="true"></span>
+            <span>Tersedia</span>
+          </span>
+          {% else %}
+          <span class="sp-status text-xs text-[var(--sp-danger-ink)]">
+            <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+            <span>Stok habis</span>
+          </span>
+          {% endif %}
+        </div>
+
+        <div class="my-8">
+          <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">Koleksi · KAT·{{ "%03d"|format(book['id']) }}</p>
+          <h1 id="book-detail-heading" class="font-display-serif mt-3 text-3xl text-[var(--sp-ink)] sm:text-4xl">
+            {{ book['title'] }}
+          </h1>
+          <div class="my-4 h-px w-12 bg-[var(--sp-accent)]" aria-hidden="true"></div>
+          <p class="text-sm font-medium text-[var(--sp-secondary)]">
+            {{ book['author'] }}
+          </p>
+        </div>
+
+        <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+          FR·02 · Lembar inventaris pustaka
+        </p>
+      </div>
+
+      <!-- Metadata & Sinopsis Kanan -->
+      <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+        <div>
+          <dl class="grid grid-cols-1 gap-4 border-b border-[var(--sp-line)] pb-6 sm:grid-cols-3">
+            <div>
+              <dt class="text-xs text-[var(--sp-muted)]">Penulis</dt>
+              <dd class="mt-1 text-sm font-medium text-[var(--sp-ink)]">{{ book['author'] }}</dd>
+            </div>
+
+            <div>
+              <dt class="text-xs text-[var(--sp-muted)]">Kategori</dt>
+              <dd class="mt-1 text-sm font-medium text-[var(--sp-ink)]">{{ book['category'] }}</dd>
+            </div>
+
+            <div>
+              <dt class="text-xs text-[var(--sp-muted)]">Ketersediaan</dt>
+              <dd class="font-mono-tabular mt-1 text-sm font-medium {% if book['stock'] > 0 %}text-[var(--sp-ink)]{% else %}text-[var(--sp-danger-ink)]{% endif %}">
+                {{ book['stock'] }} eksemplar
+              </dd>
+            </div>
+          </dl>
+
+          <div class="mt-6">
+            <h2 class="text-base font-medium text-[var(--sp-ink)]">Sinopsis buku</h2>
+            <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--sp-secondary)]">
+              {{ book['synopsis'] }}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--sp-line)] pt-5">
+          {% if book['stock'] > 0 %}
+          <a href="/sirkulasi" class="sp-btn sp-btn-primary">
+            Ajukan peminjaman
+          </a>
+          {% endif %}
+          <a href="/katalog" class="sp-btn sp-btn-secondary">
+            Kembali ke katalog
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bagian Rekomendasi Buku Serupa (FR-04) -->
+  <section aria-labelledby="similar-books-heading" class="space-y-5">
+    <div class="flex flex-col justify-between gap-2 border-b border-[var(--sp-line)] pb-4 sm:flex-row sm:items-end">
+      <div>
+        <span class="sp-call-no">FR·04 · Kemiripan konten</span>
+        <h2 id="similar-books-heading" class="mt-2 text-xl font-medium text-[var(--sp-ink)]">
+          Buku Serupa
+        </h2>
+        <p class="mt-1 text-sm text-[var(--sp-secondary)]">
+          Koleksi dengan kedekatan kosakata TF-IDF tertinggi pada kategori, judul, dan sinopsis
+        </p>
+      </div>
+
+      <a href="/rekomendasi" class="sp-btn-sm sp-btn-secondary w-fit">
+        Buka simulator rekomendasi
+      </a>
     </div>
 
+    {% if recommendation_error %}
+    <div role="alert" class="sp-alert border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+      <strong class="font-medium">Gagal memuat rekomendasi:</strong> {{ recommendation_error }}
+    </div>
+    {% endif %}
 
-    <!-- HEADER DETAIL -->
-    <section>
-        <p class="text-sm font-semibold text-[var(--teal)]">
-            FR-02 / Detail Koleksi
-        </p>
-
-        <h1 class="mt-2 text-3xl font-bold text-[var(--ink)]">
-            Detail Buku
-        </h1>
-
-        <p class="mt-2 text-sm text-[var(--muted)]">
-            Informasi lengkap mengenai koleksi buku perpustakaan.
-        </p>
-    </section>
-
-
-    <!-- INFORMASI BUKU -->
-    <section class="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-
-        <div class="bg-[var(--teal)] px-6 py-8 text-white">
-
-            <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
-                {{ book['category'] }}
-            </span>
-
-            <h2 class="mt-5 text-3xl font-bold">
-                {{ book['title'] }}
-            </h2>
-
-            <p class="mt-3 text-sm text-white/80">
-                Ditulis oleh {{ book['author'] }}
-            </p>
-
-        </div>
-
-
-        <div class="grid grid-cols-1 gap-6 p-6 md:grid-cols-3">
-
-            <!-- PENULIS -->
-            <div class="rounded-lg bg-gray-50 p-5">
-                <p class="text-sm text-[var(--muted)]">
-                    Penulis
-                </p>
-
-                <h3 class="mt-2 text-lg font-bold text-[var(--ink)]">
-                    {{ book['author'] }}
-                </h3>
-            </div>
-
-
-            <!-- KATEGORI -->
-            <div class="rounded-lg bg-gray-50 p-5">
-                <p class="text-sm text-[var(--muted)]">
-                    Kategori
-                </p>
-
-                <h3 class="mt-2 text-lg font-bold text-[var(--ink)]">
-                    {{ book['category'] }}
-                </h3>
-            </div>
-
-
-            <!-- STOK -->
-            <div class="rounded-lg bg-gray-50 p-5">
-                <p class="text-sm text-[var(--muted)]">
-                    Stok Tersedia
-                </p>
-
-                <h3 class="mt-2 text-lg font-bold
-                    {% if book['stock'] > 0 %}
-                        text-green-600
-                    {% else %}
-                        text-red-600
-                    {% endif %}">
-
-                    {{ book['stock'] }} Eksemplar
-
-                </h3>
-            </div>
-
-        </div>
-
-
-        <!-- SINOPSIS -->
-        <div class="border-t border-[var(--line)] p-6">
-
-            <h3 class="text-xl font-bold text-[var(--ink)]">
-                Sinopsis Buku
-            </h3>
-
-            <p class="mt-4 whitespace-pre-line text-sm leading-8 text-[var(--muted)]">
-                {{ book['synopsis'] }}
-            </p>
-
-        </div>
-
-
-        <!-- AKSI -->
-        <div class="flex flex-col gap-3 border-t border-[var(--line)] p-6 sm:flex-row">
-
-            <a href="/katalog"
-               class="rounded-md border border-[var(--line)] px-5 py-3 text-center text-sm font-semibold text-[var(--ink)] hover:bg-gray-50">
-                Kembali ke Katalog
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- REKOMENDASI BUKU SERUPA -->
-    <section class="space-y-5">
-
+    {% if similar_books %}
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {% for item in similar_books %}
+      <article class="sp-card sp-card-interactive flex flex-col justify-between p-5">
         <div>
-            <p class="text-sm font-semibold text-[var(--teal)]">
-                FR-04 / Recommendation Engine
-            </p>
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--sp-line)] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="sp-call-tag">KAT·{{ "%03d"|format(item['book_id']) }}</span>
+              <span class="text-xs text-[var(--sp-secondary)]">{{ item['category'] }}</span>
+            </div>
+            {% if item['stock'] > 0 %}
+            <span class="sp-status text-xs text-[var(--sp-positive-ink)]">
+              <span class="sp-dot sp-dot--positive" aria-hidden="true"></span>
+              <span>Stok {{ item['stock'] }}</span>
+            </span>
+            {% else %}
+            <span class="sp-status text-xs text-[var(--sp-danger-ink)]">
+              <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+              <span>Habis</span>
+            </span>
+            {% endif %}
+          </div>
 
-            <h2 class="mt-2 text-2xl font-bold text-[var(--ink)]">
-                Buku Serupa
-            </h2>
+          <h3 class="mt-4 text-base font-medium leading-snug text-[var(--sp-ink)]">
+            <a href="/katalog/{{ item['book_id'] }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+              {{ item['title'] }}
+            </a>
+          </h3>
+          <p class="mt-1 text-xs text-[var(--sp-secondary)]">
+            {{ item['author'] }}
+          </p>
 
-            <p class="mt-2 text-sm text-[var(--muted)]">
-                Rekomendasi buku berdasarkan kemiripan kategori, judul, dan konteks sinopsis.
-            </p>
+          <!-- Skor Kemiripan -->
+          <div class="mt-4 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-3">
+            <div class="mb-2 flex items-baseline justify-between text-xs">
+              <span class="text-[var(--sp-secondary)]">Skor kemiripan</span>
+              <span class="font-mono-tabular font-medium text-[var(--sp-accent-ink)]">{{ "%.1f"|format(item['score_percent']|float) }}%</span>
+            </div>
+            <div class="score-bar" role="progressbar" aria-valuenow="{{ "%.1f"|format(item['score_percent']|float) }}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor kemiripan {{ "%.1f"|format(item['score_percent']|float) }} persen">
+              <span style="width: {{ [item['score_percent'], 100]|min }}%;"></span>
+            </div>
+          </div>
+
+          <p class="mt-3 text-xs leading-relaxed text-[var(--sp-secondary)]">
+            <span class="font-medium text-[var(--sp-ink)]">Dasar kecocokan:</span> {{ item['reason'] }}
+          </p>
         </div>
 
-
-        {% if similar_books %}
-
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-
-            {% for item in similar_books %}
-
-            <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-
-                <div class="flex items-center justify-between gap-2">
-
-                    <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">
-                        {{ item['category'] }}
-                    </span>
-
-                    <span class="text-sm font-bold text-[var(--teal)]">
-                        {{ item['score_percent'] }}%
-                    </span>
-
-                </div>
-
-
-                <h3 class="mt-4 text-lg font-bold text-[var(--ink)]">
-                    {{ item['title'] }}
-                </h3>
-
-                <p class="mt-2 text-sm text-[var(--muted)]">
-                    Penulis: {{ item['author'] }}
-                </p>
-
-
-                <!-- SKOR KEMIRIPAN -->
-                <div class="mt-5">
-
-                    <div class="mb-2 flex justify-between text-xs text-[var(--muted)]">
-                        <span>Tingkat Kemiripan</span>
-                        <span>{{ item['score_percent'] }}%</span>
-                    </div>
-
-                    <div class="h-2 overflow-hidden rounded-full bg-gray-200">
-
-                       <progress
-                            class="h-2 w-full"
-                            value="{{ item['score_percent'] }}"
-                            max="100"
-                            style="accent-color: var(--teal);">
-                        </progress>
-                    </div>
-
-                </div>
-
-
-                <p class="mt-4 text-sm leading-6 text-[var(--muted)]">
-                    {{ item['reason'] }}
-                </p>
-
-
-                <div class="mt-4 border-t border-[var(--line)] pt-4">
-
-                    <p class="text-sm text-[var(--muted)]">
-                        Stok tersedia:
-                        <strong class="text-[var(--ink)]">
-                            {{ item['stock'] }}
-                        </strong>
-                    </p>
-
-                    <a href="/katalog/{{ item['book_id'] }}"
-                       class="mt-4 block rounded-md border border-[var(--teal)] px-4 py-3 text-center text-sm font-semibold text-[var(--teal)] hover:bg-teal-50">
-                        Lihat Buku
-                    </a>
-
-                </div>
-
-            </article>
-
-            {% endfor %}
-
+        <div class="mt-4 border-t border-[var(--sp-line)] pt-3">
+          <a href="/katalog/{{ item['book_id'] }}" class="sp-btn-sm sp-btn-secondary w-full">
+            Lihat detail buku
+          </a>
         </div>
-
-        {% else %}
-
-        <div class="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-10 text-center">
-
-            <h3 class="text-lg font-bold text-[var(--ink)]">
-                Belum Ada Rekomendasi
-            </h3>
-
-            <p class="mt-2 text-sm text-[var(--muted)]">
-                Saat ini belum tersedia buku serupa untuk ditampilkan.
-                Anda tetap dapat melihat informasi buku ini.
-            </p>
-
-        </div>
-
-        {% endif %}
-
-    </section>
-
-
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sp-card border-dashed p-10 text-center">
+      <h3 class="text-base font-medium text-[var(--sp-ink)]">Belum ada rekomendasi</h3>
+      <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--sp-secondary)]">
+        Belum tersedia kandidat buku serupa lainnya di katalog saat ini
+      </p>
+    </div>
+    {% endif %}
+  </section>
 </div>
-
 {% endblock %}

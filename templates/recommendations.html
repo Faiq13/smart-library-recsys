@@ -1,59 +1,252 @@
 {% extends "base.html" %}
 {% block content %}
-<section aria-labelledby="recommendation-title">
-  <div class="max-w-3xl">
-    <p class="text-sm font-semibold text-[var(--teal)]">FR-04 / Recommender Engine</p>
-    <h1 id="recommendation-title" class="mt-3 text-4xl font-bold sm:text-5xl">Uji rekomendasi buku</h1>
-    <p class="mt-4 text-base leading-7 text-[var(--muted)]">Pilih user untuk rekomendasi personal dari riwayat pinjam, atau pilih buku untuk mencari judul dengan isi paling mirip.</p>
+<section aria-labelledby="recommendation-title" class="space-y-8">
+  <!-- Header Halaman -->
+  <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 lg:flex-row lg:items-end">
+    <div class="max-w-2xl">
+      <span class="sp-call-no">FR·04 · Mesin rekomendasi</span>
+      <h1 id="recommendation-title" class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">
+        Simulasi rekomendasi buku
+      </h1>
+      <p class="mt-2 text-sm text-[var(--sp-secondary)]">
+        Uji personalisasi bacaan dari riwayat pinjam anggota atau cari koleksi serupa berdasarkan kedekatan vektor TF-IDF dan cosine similarity
+      </p>
+    </div>
+
+    <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+      TF-IDF n-gram (1,2) · Cosine similarity
+    </p>
+  </header>
+
+  <!-- Panel Pemilih Mode Simulasi: User vs Buku -->
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <!-- Mode 1: User-Based / History Profile -->
+    <form
+      id="user-form"
+      class="sp-card flex flex-col justify-between p-6 transition-colors"
+      onsubmit="return loadRecommendations(event, 'user')"
+    >
+      <div>
+        <span class="sp-call-no">Mode 01 · Profil riwayat</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berdasarkan anggota</h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
+          Menyusun vektor rata-rata dari buku yang pernah dipinjam dan mengecualikan judul yang sudah dibaca. Anggota tanpa riwayat pinjam dialihkan ke koleksi terpopuler.
+        </p>
+
+        <div class="mt-5">
+          <label for="user-id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+            Akun anggota atau pengguna
+          </label>
+          <select id="user-id" name="user_id" class="sp-select" required>
+            {% for user in users %}
+            <option value="{{ user.id }}">{{ user.name }} ({{ user.role }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <button class="sp-btn sp-btn-primary w-full" type="submit">
+          <span>Tampilkan rekomendasi anggota</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Mode 2: Item-to-Item Content-Based -->
+    <form
+      id="book-form"
+      class="sp-card flex flex-col justify-between p-6 transition-colors"
+      onsubmit="return loadRecommendations(event, 'similar')"
+    >
+      <div>
+        <span class="sp-call-no">Mode 02 · Kemiripan konten</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berdasarkan buku acuan</h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
+          Menghitung kedekatan kosakata kategori, judul, dan sinopsis terhadap satu buku acuan untuk menemukan bacaan lanjutan dengan topik terdekat.
+        </p>
+
+        <div class="mt-5">
+          <label for="book-id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+            Buku acuan katalog
+          </label>
+          <select id="book-id" name="book_id" class="sp-select" required>
+            {% for book in books %}
+            <option value="{{ book.id }}">{{ book.title }} · {{ book.author }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <button class="sp-btn sp-btn-secondary w-full" type="submit">
+          <span>Cari buku serupa</span>
+        </button>
+      </div>
+    </form>
   </div>
 
-  <div class="mt-8 grid gap-5 lg:grid-cols-2">
-    <form id="user-form" class="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5" onsubmit="return loadRecommendations(event, 'user')">
-      <label for="user-id" class="text-sm font-semibold">Simulasi user</label>
-      <select id="user-id" name="user_id" class="mt-3 min-h-11 w-full rounded-md border border-[var(--line)] bg-white px-3" required>
-        {% for user in users %}<option value="{{ user.id }}">{{ user.name }} ({{ user.role }})</option>{% endfor %}
-      </select>
-      <button class="mt-4 min-h-11 rounded-md bg-[var(--teal)] px-4 font-semibold text-white hover:bg-[var(--teal-dark)]" type="submit">Tampilkan rekomendasi user</button>
-    </form>
-    <form id="book-form" class="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5" onsubmit="return loadRecommendations(event, 'similar')">
-      <label for="book-id" class="text-sm font-semibold">Simulasi buku</label>
-      <select id="book-id" name="book_id" class="mt-3 min-h-11 w-full rounded-md border border-[var(--line)] bg-white px-3" required>
-        {% for book in books %}<option value="{{ book.id }}">{{ book.title }} · {{ book.author }}</option>{% endfor %}
-      </select>
-      <button class="mt-4 min-h-11 rounded-md border border-[var(--teal)] px-4 font-semibold text-[var(--teal-dark)] hover:bg-[#e7f3ef]" type="submit">Cari buku serupa</button>
-    </form>
-  </div>
-
-  <section id="result" aria-live="polite" class="mt-8" aria-labelledby="result-title">
-    <div class="rounded-lg border border-dashed border-[var(--line)] bg-transparent p-8 text-center">
-      <h2 id="result-title" class="text-2xl font-semibold">Belum ada simulasi</h2>
-      <p class="mt-2 text-[var(--muted)]">Hasil dan alasan rekomendasi akan muncul di sini.</p>
+  <!-- Area Hasil Rekomendasi -->
+  <section id="result" aria-live="polite" aria-labelledby="result-title">
+    <div class="sp-card border-dashed px-6 py-12 text-center">
+      <p class="sp-call-no justify-center">Menunggu parameter</p>
+      <h2 id="result-title" class="mt-3 text-lg font-medium text-[var(--sp-ink)]">Belum ada simulasi dipilih</h2>
+      <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--sp-secondary)]">
+        Pilih anggota atau buku acuan di atas untuk menghitung peringkat kandidat beserta skor kemiripan kosinus
+      </p>
     </div>
   </section>
 </section>
+
 <script>
+function highlightActiveModeCard(mode) {
+  const userCard = document.getElementById('user-form');
+  const bookCard = document.getElementById('book-form');
+  if (!userCard || !bookCard) return;
+  const activeClasses = ['ring-1', 'ring-[#006b54]'];
+  userCard.classList.remove(...activeClasses);
+  bookCard.classList.remove(...activeClasses);
+  if (mode === 'user') {
+    userCard.classList.add(...activeClasses);
+  } else {
+    bookCard.classList.add(...activeClasses);
+  }
+}
+
 async function loadRecommendations(event, mode) {
   event.preventDefault();
+  highlightActiveModeCard(mode);
   const result = document.getElementById('result');
   const id = event.currentTarget.elements[mode === 'user' ? 'user_id' : 'book_id'].value;
-  result.innerHTML = '<div class="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-8"><p class="font-semibold">Menghitung rekomendasi...</p><p class="mt-2 text-[var(--muted)]">Engine sedang memuat fitur buku dan menghitung cosine similarity.</p></div>';
+
+  result.innerHTML = `
+    <div class="sp-card p-8 text-center">
+      <p class="text-base font-medium text-[var(--sp-ink)]">Menghitung matriks kemiripan</p>
+      <p class="mt-1 text-sm text-[var(--sp-secondary)]">Mengekstraksi bobot TF-IDF koleksi dan mengurutkan skor cosine similarity</p>
+    </div>
+  `;
+
   try {
     const response = await fetch(`/api/recommendations/${mode}/${id}`);
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || 'Permintaan gagal');
+    if (!response.ok) throw new Error(payload.detail || 'Permintaan rekomendasi gagal diproses.');
     renderResults(payload);
   } catch (error) {
-    result.innerHTML = `<div class="rounded-lg border border-red-300 bg-red-50 p-8"><h2 class="text-2xl font-semibold text-red-900">Rekomendasi gagal dimuat</h2><p class="mt-2 text-red-800">${escapeHtml(error.message)}</p></div>`;
+    result.innerHTML = `
+      <div role="alert" class="sp-alert border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+        <h2 id="result-title" class="text-base font-medium">Rekomendasi gagal dimuat</h2>
+        <p class="mt-1 text-sm">${escapeHtml(error.message)}</p>
+      </div>
+    `;
   }
   return false;
 }
+
 function renderResults(payload) {
   const result = document.getElementById('result');
-  const heading = payload.mode === 'content-based' ? `Buku serupa untuk “${payload.source_book.title}”` : `Rekomendasi untuk ${payload.user.name}`;
-  const modeText = payload.mode === 'popular-fallback' ? 'Fallback top popular books' : payload.mode === 'history-based' ? `Berbasis ${payload.history_count} histori peminjaman` : 'Content-based filtering';
-  const cards = payload.recommendations.map((item) => `<article class="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5"><div class="flex items-start justify-between gap-4"><div><h3 class="text-xl font-semibold">${escapeHtml(item.title)}</h3><p class="mt-1 text-sm text-[var(--muted)]">${escapeHtml(item.author)} · ${escapeHtml(item.category)}</p></div><strong class="whitespace-nowrap text-[var(--teal-dark)]">${item.score_percent}%</strong></div><div class="score-bar mt-4" aria-label="Skor kemiripan ${item.score_percent} persen"><span style="width:${Math.min(item.score_percent, 100)}%"></span></div><p class="mt-4 text-sm leading-6 text-[var(--muted)]">${escapeHtml(item.reason)}</p></article>`).join('');
-  result.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="result-title" class="text-3xl font-semibold">${heading}</h2><p class="mt-2 text-[var(--muted)]">${modeText}. Skor berasal dari cosine similarity TF-IDF.</p></div><span class="rounded-md bg-[#e7f3ef] px-3 py-2 text-sm font-semibold text-[var(--teal-dark)]">${payload.recommendations.length} hasil</span></div><div class="mt-5 grid gap-4 md:grid-cols-2">${cards}</div>`;
+  const isContent = payload.mode === 'content-based';
+  const isFallback = payload.mode === 'popular-fallback';
+
+  const heading = isContent
+    ? `Buku serupa dengan "${escapeHtml(payload.source_book.title)}"`
+    : `Rekomendasi bacaan untuk ${escapeHtml(payload.user.name)}`;
+
+  const modeSummary = isFallback
+    ? 'Cold-start · Fallback koleksi populer'
+    : isContent
+      ? 'Content-based filtering · TF-IDF'
+      : `Profil riwayat · ${payload.history_count} pinjaman tercatat`;
+
+  if (!payload.recommendations || payload.recommendations.length === 0) {
+    result.innerHTML = `
+      <div class="sp-card border-dashed p-10 text-center">
+        <h2 id="result-title" class="text-lg font-medium text-[var(--sp-ink)]">${heading}</h2>
+        <p class="mt-2 text-sm text-[var(--sp-secondary)]">Belum ada kandidat buku yang tersedia untuk direkomendasikan saat ini</p>
+      </div>
+    `;
+    return;
+  }
+
+  const cards = payload.recommendations.map((item, idx) => {
+    const safePct = Math.max(0, Math.min(Number(item.score_percent) || 0, 100));
+    const formattedPct = safePct.toFixed(1);
+    const stockHtml = item.stock > 0
+      ? `<span class="sp-status text-xs"><span class="sp-dot sp-dot--positive" aria-hidden="true"></span><span>Stok ${escapeHtml(item.stock)}</span></span>`
+      : `<span class="sp-status text-xs text-[var(--sp-danger-ink)]"><span class="sp-dot sp-dot--danger" aria-hidden="true"></span><span>Stok habis</span></span>`;
+    const rawScore = typeof item.score === 'number' ? item.score.toFixed(4) : escapeHtml(item.score || '0');
+    const paddedId = String(item.book_id || 0).padStart(3, '0');
+    const detailLink = item.book_id
+      ? `<a href="/katalog/${encodeURIComponent(item.book_id)}" class="sp-btn-sm sp-btn-secondary">Detail buku</a>`
+      : '';
+
+    return `
+      <article class="sp-card sp-card-interactive flex flex-col justify-between p-5">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sp-line)] pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-tabular text-xs font-medium ${idx === 0 ? 'text-[var(--sp-accent-ink)]' : 'text-[var(--sp-muted)]'}">#${idx + 1}</span>
+              <span class="sp-call-tag">KAT·${escapeHtml(paddedId)}</span>
+              <span class="text-xs text-[var(--sp-secondary)]">${escapeHtml(item.category)}</span>
+            </div>
+            ${stockHtml}
+          </div>
+
+          <div class="mt-4">
+            <h3 class="text-base font-medium leading-snug text-[var(--sp-ink)]">${escapeHtml(item.title)}</h3>
+            <p class="mt-1 text-xs text-[var(--sp-secondary)]">${escapeHtml(item.author)}</p>
+          </div>
+
+          <!-- Meter Skor Kemiripan -->
+          <div class="mt-4 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs text-[var(--sp-secondary)]">Skor kemiripan</span>
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">cos ${rawScore}</span>
+                <span class="font-mono-tabular text-sm font-medium text-[var(--sp-accent-ink)]">${formattedPct}%</span>
+              </div>
+            </div>
+            <div class="score-bar mt-2" role="progressbar" aria-valuenow="${formattedPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor kemiripan ${formattedPct} persen">
+              <span style="width:${safePct}%"></span>
+            </div>
+          </div>
+
+          <p class="mt-3 text-xs leading-relaxed text-[var(--sp-secondary)]">
+            <span class="font-medium text-[var(--sp-ink)]">Dasar kecocokan:</span> ${escapeHtml(item.reason)}
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between border-t border-[var(--sp-line)] pt-3">
+          <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">ID #${escapeHtml(item.book_id)}</span>
+          ${detailLink}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  result.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex flex-col justify-between gap-2 border-b border-[var(--sp-line)] pb-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="sp-call-no">${escapeHtml(modeSummary)}</span>
+          <h2 id="result-title" class="mt-2 text-xl font-medium text-[var(--sp-ink)]">${heading}</h2>
+        </div>
+        <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">${payload.recommendations.length} kandidat teratas</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        ${cards}
+      </div>
+    </div>
+  `;
 }
-function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;', '"':'&quot;'}[char])); }
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[char]));
+}
 </script>
 {% endblock %}

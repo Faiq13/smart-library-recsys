@@ -3,159 +3,218 @@
 {% block content %}
 <section aria-labelledby="analytics-heading" class="space-y-8">
   <!-- Header & Action Bar -->
-  <div class="flex flex-col gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--teal)]">Modul FR-05 &bull; Pelaporan Sirkulasi</p>
-      <h1 id="analytics-heading" class="mt-1 text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-        Dashboard Analitik &amp; Laporan
+  <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 sm:flex-row sm:items-end">
+    <div class="max-w-xl">
+      <span class="sp-call-no">FR·05 · Pelaporan sirkulasi</span>
+      <h1 id="analytics-heading" class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">
+        Laporan &amp; analitik sirkulasi
       </h1>
-      <p class="mt-2 text-sm text-[var(--muted)]">
-        Ringkasan inventaris koleksi, tren peminjaman per kategori, status sirkulasi, dan akumulasi denda keterlambatan.
+      <p class="mt-2 text-sm text-[var(--sp-secondary)]">
+        Ringkasan ketersediaan eksemplar, distribusi peminjaman per kategori keilmuan, dan akumulasi denda keterlambatan
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <span class="text-xs text-[var(--muted)]">Diperbarui: {{ generated_at }}</span>
-      <a
-        href="/analytics/laporan/export-csv"
-        class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--teal)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--teal)] focus:ring-offset-2"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+    <div class="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">Diperbarui {{ generated_at }}</span>
+      <a href="/analytics/laporan/export-csv" class="sp-btn sp-btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M12 15V3" />
         </svg>
-        Download Laporan CSV
+        <span>Unduh laporan CSV</span>
       </a>
     </div>
-  </div>
+  </header>
 
-  <!-- 4 Kartu KPI -->
+  <!-- 4 Compact Numbers-Only Stat Cards (Uniform Size & Format) -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <!-- KPI 1: Total Judul Buku -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Total Judul Buku</p>
-        <span class="rounded-md bg-teal-50 p-2 text-teal-700">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </span>
-      </div>
-      <p class="mt-3 text-3xl font-bold text-[var(--ink)]">{{ kpi.total_book_titles }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Judul terdaftar di katalog</p>
+    <article class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Total judul buku</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ kpi.total_book_titles }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{{ kpi.categories_count|default(0) }} kategori keilmuan</p>
     </article>
 
-    <!-- KPI 2: Total Stok Tersedia -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Total Stok Tersedia</p>
-        <span class="rounded-md bg-emerald-50 p-2 text-emerald-700">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-          </svg>
-        </span>
-      </div>
-      <p class="mt-3 text-3xl font-bold text-[var(--ink)]">{{ kpi.total_available_stock }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Eksemplar siap dipinjam</p>
+    <article class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Stok tersedia</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ kpi.total_available_stock }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Dari {{ kpi.total_catalog_stock|default(kpi.total_available_stock) }} total eksemplar</p>
     </article>
 
-    <!-- KPI 3: Total Transaksi Peminjaman -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Total Transaksi</p>
-        <span class="rounded-md bg-sky-50 p-2 text-sky-700">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-          </svg>
-        </span>
-      </div>
-      <p class="mt-3 text-3xl font-bold text-[var(--ink)]">{{ kpi.total_transactions }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Riwayat peminjaman tercatat</p>
+    <article class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Total transaksi</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ kpi.total_transactions }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{{ kpi.active_loans|default(0) }} sedang dipinjam saat ini</p>
     </article>
 
-    <!-- KPI 4: Total Denda Terkumpul -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Total Denda Terkumpul</p>
-        <span class="rounded-md bg-amber-50 p-2 text-amber-700">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </span>
-      </div>
-      <p class="mt-3 text-3xl font-bold text-[var(--ink)]">{{ kpi.total_fines }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Tarif Rp 2.000/hari (&gt;7 hari)</p>
+    <article class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Akumulasi denda</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ kpi.total_fines }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{{ kpi.overdue_count|default(0) }} transaksi melewati batas 7 hari</p>
     </article>
   </div>
 
-  <!-- Visualisasi Grafik (Bar Chart & Doughnut Chart) -->
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-    <!-- Bar Chart: Peminjaman per Kategori Buku -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm lg:col-span-2">
-      <div class="mb-4">
-        <h2 class="text-lg font-bold text-[var(--ink)]">Kategori Buku Terpopuler</h2>
-        <p class="text-xs text-[var(--muted)]">Distribusi jumlah transaksi peminjaman berdasarkan kategori buku</p>
+  <!-- Primary Chart (2/3) + Stacked Share Breakdown (1/3) -->
+  {% set status_vals = chart_status['values'] if 'values' in chart_status else [] %}
+  {% set returned_count = kpi.returned_loans|default(status_vals[0] if status_vals|length > 0 else 0) %}
+  {% set active_count = kpi.active_loans|default(status_vals[1] if status_vals|length > 1 else 0) %}
+  {% set pending_count = kpi.pending_loans|default(0) %}
+  {% set status_total = returned_count + active_count + pending_count %}
+  {% set returned_pct = ((returned_count / status_total) * 100)|round(1) if status_total > 0 else 0 %}
+  {% set active_pct = ((active_count / status_total) * 100)|round(1) if status_total > 0 else 0 %}
+  {% set pending_pct = ((pending_count / status_total) * 100)|round(1) if status_total > 0 else 0 %}
+
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+    <!-- Moment: One Main Chart Leading the Screen -->
+    <article class="sp-card p-6 lg:col-span-2">
+      <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 class="text-base font-medium text-[var(--sp-ink)]">Peminjaman per kategori keilmuan</h2>
+          <p class="mt-1 text-xs text-[var(--sp-secondary)]">Kategori tertinggi disorot zamrud di atas distribusi kategori lainnya</p>
+        </div>
+        <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">{{ chart_category['labels']|length }} kategori</span>
       </div>
-      <div class="relative h-72 w-full">
+      <div class="relative h-80 w-full">
         <canvas id="categoryBarChart"></canvas>
       </div>
     </article>
 
-    <!-- Doughnut Chart: Status Transaksi -->
-    <article class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-      <div class="mb-4">
-        <h2 class="text-lg font-bold text-[var(--ink)]">Proporsi Status Transaksi</h2>
-        <p class="text-xs text-[var(--muted)]">Perbandingan buku dikembalikan dan sedang dipinjam</p>
+    <!-- Secondary Data Block: Stacked Share Bar & Tabular Breakdown (Different in Kind) -->
+    <article class="sp-card flex flex-col justify-between p-6">
+      <div>
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-base font-medium text-[var(--sp-ink)]">Proporsi status sirkulasi</h2>
+          <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">{{ status_total }} tercatat</span>
+        </div>
+        <p class="mt-1 text-xs text-[var(--sp-secondary)]">Rasio pengembalian selesai terhadap buku yang masih beredar</p>
+
+        <!-- Single Stacked Share Bar -->
+        <div class="mt-6">
+          <div class="sp-share-track" role="img" aria-label="Proporsi status: Dikembalikan {{ returned_pct }}%, Sedang dipinjam {{ active_pct }}%, Menunggu {{ pending_pct }}%">
+            {% if status_total > 0 %}
+              {% if returned_count > 0 %}
+              <span style="width: {{ returned_pct }}%; background-color: #006b54;"></span>
+              {% endif %}
+              {% if active_count > 0 %}
+              <span style="width: {{ active_pct }}%; background-color: #b78628;"></span>
+              {% endif %}
+              {% if pending_count > 0 %}
+              <span style="width: {{ pending_pct }}%; background-color: #c9c0b3;"></span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Aligned Tabular Breakdown List -->
+        <dl class="mt-6 divide-y divide-[var(--sp-line)] border-y border-[var(--sp-line)] text-sm">
+          <div class="flex items-center justify-between py-3">
+            <dt class="flex items-center gap-2.5 text-[var(--sp-ink)]">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-[#006b54]" aria-hidden="true"></span>
+              <span>Dikembalikan</span>
+            </dt>
+            <dd class="font-mono-tabular flex items-baseline gap-3 text-right">
+              <span class="font-medium text-[var(--sp-ink)]">{{ returned_count }}</span>
+              <span class="w-14 text-xs text-[var(--sp-muted)]">{{ "%.1f"|format(returned_pct|float) }}%</span>
+            </dd>
+          </div>
+
+          <div class="flex items-center justify-between py-3">
+            <dt class="flex items-center gap-2.5 text-[var(--sp-ink)]">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-[#b78628]" aria-hidden="true"></span>
+              <span>Sedang dipinjam</span>
+            </dt>
+            <dd class="font-mono-tabular flex items-baseline gap-3 text-right">
+              <span class="font-medium text-[var(--sp-ink)]">{{ active_count }}</span>
+              <span class="w-14 text-xs text-[var(--sp-muted)]">{{ "%.1f"|format(active_pct|float) }}%</span>
+            </dd>
+          </div>
+
+          <div class="flex items-center justify-between py-3">
+            <dt class="flex items-center gap-2.5 text-[var(--sp-ink)]">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-[#c9c0b3]" aria-hidden="true"></span>
+              <span>Menunggu verifikasi</span>
+            </dt>
+            <dd class="font-mono-tabular flex items-baseline gap-3 text-right">
+              <span class="font-medium text-[var(--sp-ink)]">{{ pending_count }}</span>
+              <span class="w-14 text-xs text-[var(--sp-muted)]">{{ "%.1f"|format(pending_pct|float) }}%</span>
+            </dd>
+          </div>
+        </dl>
       </div>
-      <div class="relative mx-auto flex h-72 w-full max-w-xs items-center justify-center">
-        <canvas id="statusDoughnutChart"></canvas>
+
+      <div class="mt-6 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-3 text-xs text-[var(--sp-secondary)]">
+        <div class="flex items-center justify-between">
+          <span>Batas masa pinjam</span>
+          <span class="font-mono-tabular font-medium text-[var(--sp-ink)]">7 hari</span>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between">
+          <span>Tarif keterlambatan</span>
+          <span class="font-mono-tabular font-medium text-[var(--sp-ink)]">Rp 2.000 / hari</span>
+        </div>
       </div>
     </article>
   </div>
 
   <!-- Tabel 5 Buku Paling Sering Dipinjam -->
-  <article class="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-    <div class="border-b border-[var(--line)] px-6 py-5">
-      <h2 class="text-lg font-bold text-[var(--ink)]">Top 5 Buku Paling Sering Dipinjam</h2>
-      <p class="mt-1 text-xs text-[var(--muted)]">Peringkat koleksi dengan frekuensi sirkulasi tertinggi</p>
+  {% set max_borrows = top_books[0].borrow_count if top_books and top_books[0].borrow_count > 0 else 1 %}
+  <article class="sp-card overflow-hidden">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--sp-line)] px-6 py-4">
+      <div>
+        <h2 class="text-base font-medium text-[var(--sp-ink)]">Koleksi dengan frekuensi pinjam tertinggi</h2>
+        <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Lima judul buku dengan riwayat sirkulasi terbanyak</p>
+      </div>
+      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">5 teratas</span>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-[var(--line)] text-left text-sm">
-        <thead class="bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+      <table class="sp-table">
+        <thead>
           <tr>
-            <th scope="col" class="px-6 py-3.5">Peringkat</th>
-            <th scope="col" class="px-6 py-3.5">Judul &amp; Penulis</th>
-            <th scope="col" class="px-6 py-3.5">Kategori</th>
-            <th scope="col" class="px-6 py-3.5 text-center">Sisa Stok</th>
-            <th scope="col" class="px-6 py-3.5 text-right">Total Dipinjam</th>
+            <th scope="col" class="w-16">No</th>
+            <th scope="col">Judul &amp; penulis</th>
+            <th scope="col">Kode katalog</th>
+            <th scope="col">Kategori</th>
+            <th scope="col" class="text-right">Sisa stok</th>
+            <th scope="col" class="text-right">Frekuensi pinjam</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[var(--line)]">
+        <tbody>
           {% if top_books %}
             {% for book in top_books %}
-            <tr class="transition hover:bg-slate-50/60">
-              <td class="whitespace-nowrap px-6 py-4 font-bold text-[var(--teal)]">#{{ loop.index }}</td>
-              <td class="px-6 py-4">
-                <p class="font-semibold text-[var(--ink)]">{{ book.book_title }}</p>
-                <p class="text-xs text-[var(--muted)]">{{ book.book_author }}</p>
+            {% set bar_pct = ((book.borrow_count / max_borrows) * 100)|round(0) %}
+            <tr {% if loop.first %}data-active-row="true"{% endif %}>
+              <td class="font-mono-tabular whitespace-nowrap text-xs {% if loop.first %}font-medium text-[var(--sp-accent-ink)]{% else %}text-[var(--sp-muted)]{% endif %}">
+                {{ loop.index }}
               </td>
-              <td class="whitespace-nowrap px-6 py-4">
-                <span class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800">
-                  {{ book.book_category }}
-                </span>
+              <td>
+                <a href="/katalog/{{ book.book_id }}" class="font-medium text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)] hover:underline">
+                  {{ book.book_title }}
+                </a>
+                <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">{{ book.book_author }}</p>
               </td>
-              <td class="whitespace-nowrap px-6 py-4 text-center text-[var(--muted)]">
+              <td class="whitespace-nowrap">
+                <span class="sp-call-tag">KAT·{{ "%03d"|format(book.book_id) }}</span>
+              </td>
+              <td class="whitespace-nowrap text-xs text-[var(--sp-secondary)]">
+                {{ book.book_category }}
+              </td>
+              <td class="font-mono-tabular whitespace-nowrap text-right text-xs text-[var(--sp-secondary)]">
                 {{ book.stock }} / {{ book.total_stock }}
               </td>
-              <td class="whitespace-nowrap px-6 py-4 text-right font-bold text-[var(--ink)]">
-                {{ book.borrow_count }}x
+              <td class="whitespace-nowrap text-right">
+                <div class="inline-flex items-center justify-end gap-3">
+                  <div class="hidden h-1.5 w-20 overflow-hidden rounded-sm bg-[var(--sp-surface-raised)] sm:block" aria-hidden="true">
+                    <span class="block h-full {% if loop.first %}bg-[var(--sp-accent)]{% else %}bg-[#bfb6a8]{% endif %}" style="width: {{ bar_pct }}%"></span>
+                  </div>
+                  <span class="font-mono-tabular w-10 text-right text-sm font-medium text-[var(--sp-ink)]">{{ book.borrow_count }}x</span>
+                </div>
               </td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-[var(--muted)]">
-                Belum ada data transaksi peminjaman untuk ditampilkan.
+              <td colspan="6" class="py-10 text-center text-sm text-[var(--sp-muted)]">
+                Belum ada data transaksi peminjaman untuk ditampilkan
               </td>
             </tr>
           {% endif %}
@@ -168,7 +227,7 @@
 <!-- Chart.js via CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
-<!-- Data JSON dari Jinja2 (bebas error linter JS di VS Code) -->
+<!-- Data JSON dari Jinja2 -->
 <script id="analytics-chart-data" type="application/json">
   {{ {"category": chart_category, "status": chart_status} | tojson }}
 </script>
@@ -178,23 +237,31 @@
     const rawDataElement = document.getElementById("analytics-chart-data");
     const parsedData = rawDataElement ? JSON.parse(rawDataElement.textContent) : {};
     const categoryData = parsedData.category || { labels: [], values: [] };
-    const statusData = parsedData.status || { labels: [], values: [] };
 
-    // 1. Inisialisasi Bar Chart Kategori Buku
     const categoryCtx = document.getElementById("categoryBarChart");
-    if (categoryCtx) {
+    if (categoryCtx && window.Chart) {
+      const values = categoryData.values || [];
+      const maxVal = values.length ? Math.max(...values) : 0;
+      const barFills = values.map(function (v, idx) {
+        return (v === maxVal && maxVal > 0 && idx === values.indexOf(maxVal)) ? "#006b54" : "#cfc7ba";
+      });
+      const barHovers = values.map(function (v, idx) {
+        return (v === maxVal && maxVal > 0 && idx === values.indexOf(maxVal)) ? "#005541" : "#b8afa0";
+      });
+
       new Chart(categoryCtx, {
         type: "bar",
         data: {
           labels: categoryData.labels,
           datasets: [
             {
-              label: "Jumlah Peminjaman",
-              data: categoryData.values,
-              backgroundColor: "#0f766e",
-              hoverBackgroundColor: "#115e59",
-              borderRadius: 6,
-              maxBarThickness: 42
+              label: "Peminjaman",
+              data: values,
+              backgroundColor: barFills,
+              hoverBackgroundColor: barHovers,
+              borderRadius: 4,
+              borderSkipped: false,
+              maxBarThickness: 36
             }
           ]
         },
@@ -204,9 +271,15 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              backgroundColor: "#1f1b16",
+              titleFont: { family: "'Instrument Sans', system-ui, sans-serif", size: 12, weight: "500" },
+              bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
+              padding: 10,
+              cornerRadius: 6,
+              displayColors: false,
               callbacks: {
                 label: function (ctx) {
-                  return " Total: " + ctx.parsed.y + " transaksi";
+                  return ctx.parsed.y + " transaksi";
                 }
               }
             }
@@ -214,46 +287,21 @@
           scales: {
             y: {
               beginAtZero: true,
-              ticks: { precision: 0 },
-              grid: { color: "rgba(148, 163, 184, 0.18)" }
+              border: { display: false },
+              ticks: {
+                precision: 0,
+                color: "#70675c",
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              },
+              grid: { color: "rgba(31, 27, 22, 0.07)" }
             },
             x: {
+              border: { color: "rgba(31, 27, 22, 0.12)" },
+              ticks: {
+                color: "#5e554a",
+                font: { family: "'Instrument Sans', system-ui, sans-serif", size: 12 }
+              },
               grid: { display: false }
-            }
-          }
-        }
-      });
-    }
-
-    // 2. Inisialisasi Doughnut Chart Status Transaksi
-    const statusCtx = document.getElementById("statusDoughnutChart");
-    if (statusCtx) {
-      new Chart(statusCtx, {
-        type: "doughnut",
-        data: {
-          labels: statusData.labels,
-          datasets: [
-            {
-              data: statusData.values,
-              backgroundColor: ["#0f766e", "#f59e0b"],
-              borderColor: "#ffffff",
-              borderWidth: 2,
-              hoverOffset: 6
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "65%",
-          plugins: {
-            legend: {
-              position: "bottom",
-              labels: {
-                padding: 16,
-                usePointStyle: true,
-                pointStyle: "circle"
-              }
             }
           }
         }

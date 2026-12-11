@@ -1,479 +1,404 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-
+{% set out_of_stock_count = books|selectattr("stock", "equalto", 0)|list|length %}
 <div class="space-y-8">
+  <!-- Header Halaman -->
+  <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 sm:flex-row sm:items-end">
+    <div class="max-w-2xl">
+      <span class="sp-call-no">FR·02 · Manajemen katalog</span>
+      <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">
+        Katalog koleksi buku
+      </h1>
+      <p class="mt-2 text-sm text-[var(--sp-secondary)]">
+        Telusuri judul dan penulis, saring berdasarkan kategori keilmuan, serta perbarui stok eksemplar ruang baca
+      </p>
+    </div>
 
-    <!-- HEADER -->
-    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-            <p class="text-sm font-semibold text-[var(--teal)]">
-                FR-02 / Manajemen Katalog
-            </p>
+    <a href="#form-tambah" class="sp-btn sp-btn-primary shrink-0">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      <span>Tambah buku baru</span>
+    </a>
+  </header>
 
-            <h1 class="mt-2 text-3xl font-bold text-[var(--ink)]">
-                Katalog Buku
-            </h1>
+  <!-- Notifikasi -->
+  {% if success %}
+  <div role="status" class="sp-alert flex items-center gap-3 border border-emerald-200 bg-[var(--sp-positive-bg)] text-[var(--sp-positive-ink)]">
+    <span class="sp-dot sp-dot--positive" aria-hidden="true"></span>
+    <span class="font-medium">{{ success }}</span>
+  </div>
+  {% endif %}
 
-            <p class="mt-2 text-sm text-[var(--muted)]">
-                Cari, lihat, tambah, edit, dan kelola koleksi buku perpustakaan.
-            </p>
-        </div>
+  {% if error %}
+  <div role="alert" class="sp-alert flex items-center gap-3 border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+    <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+    <span class="font-medium">{{ error }}</span>
+  </div>
+  {% endif %}
 
-        <a href="#form-tambah"
-           class="inline-flex items-center justify-center rounded-md bg-[var(--teal)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--teal-dark)]">
-            + Tambah Buku
+  <!-- Ringkasan Statistik Katalog (Numbers Only) -->
+  <section aria-label="Ringkasan inventaris katalog" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Judul ditampilkan</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ books|length }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{% if q or kategori %}Sesuai saringan aktif{% else %}Seluruh koleksi terdaftar{% endif %}</p>
+    </div>
+
+    <div class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Kategori keilmuan</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ categories|length }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Bidang subjek terindeks</p>
+    </div>
+
+    <div class="sp-card p-5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-[var(--sp-secondary)]">Stok habis</p>
+        {% if out_of_stock_count > 0 %}
+        <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+        {% endif %}
+      </div>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ out_of_stock_count }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Judul tanpa salinan tersisa</p>
+    </div>
+  </section>
+
+  <!-- Toolbar Pencarian & Filter Kategori -->
+  <section aria-labelledby="filter-catalog-heading" class="sp-card p-5 sm:p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="filter-catalog-heading" class="text-base font-medium text-[var(--sp-ink)]">Pencarian &amp; saringan koleksi</h2>
+      {% if q or kategori %}
+      <span class="font-mono-tabular text-xs text-[var(--sp-accent-ink)]">Saringan aktif</span>
+      {% endif %}
+    </div>
+
+    <form method="GET" action="/katalog" class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+      <div class="md:col-span-5">
+        <label for="q" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Judul atau penulis
+        </label>
+        <input
+          type="text"
+          id="q"
+          name="q"
+          value="{{ q }}"
+          placeholder="Cari judul atau penulis"
+          class="sp-input"
+        >
+      </div>
+
+      <div class="md:col-span-4">
+        <label for="kategori" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Kategori buku
+        </label>
+        <select id="kategori" name="kategori" class="sp-select">
+          <option value="">Semua kategori</option>
+          {% for category in categories %}
+          <option
+            value="{{ category['category'] }}"
+            {% if kategori == category['category'] %}selected{% endif %}
+          >
+            {{ category['category'] }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 md:col-span-3">
+        <button type="submit" class="sp-btn sp-btn-primary flex-1">
+          Cari
+        </button>
+        <a href="/katalog" class="sp-btn sp-btn-secondary">
+          Atur ulang
         </a>
-    </section>
+      </div>
+    </form>
+  </section>
 
-
-    <!-- NOTIFIKASI -->
-    {% if success %}
-    <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
-        {{ success }}
+  <!-- Daftar Koleksi Buku -->
+  <section aria-labelledby="collection-list-heading">
+    <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="collection-list-heading" class="text-lg font-medium text-[var(--sp-ink)]">
+        Indeks koleksi buku
+      </h2>
+      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+        {{ books|length }} judul
+      </span>
     </div>
-    {% endif %}
 
-    {% if error %}
-    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {{ error }}
-    </div>
-    {% endif %}
+    {% if books %}
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {% for book in books %}
+      {% set spine_variant = ['', 'sp-monograph-header--slate', 'sp-monograph-header--terracotta', 'sp-monograph-header--ochre'][loop.index0 % 4] %}
+      <article class="sp-card sp-card-interactive flex flex-col justify-between p-5">
+        <div>
+          <!-- Monograph Index Card Header -->
+          <div class="sp-monograph-header {{ spine_variant }}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="sp-call-tag">KAT·{{ "%03d"|format(book['id']) }}</span>
+                <span class="text-xs text-[var(--sp-secondary)]">{{ book['category'] }}</span>
+              </div>
 
-
-    <!-- STATISTIK -->
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <p class="text-sm text-[var(--muted)]">Total Buku Ditemukan</p>
-            <h2 class="mt-2 text-3xl font-bold text-[var(--ink)]">
-                {{ books|length }}
-            </h2>
-        </div>
-
-        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <p class="text-sm text-[var(--muted)]">Kategori Tersedia</p>
-            <h2 class="mt-2 text-3xl font-bold text-[var(--ink)]">
-                {{ categories|length }}
-            </h2>
-        </div>
-
-        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <p class="text-sm text-[var(--muted)]">Buku dengan Stok Habis</p>
-            <h2 class="mt-2 text-3xl font-bold text-red-500">
-                {{ books|selectattr("stock", "equalto", 0)|list|length }}
-            </h2>
-        </div>
-
-    </section>
-
-
-    <!-- PENCARIAN DAN FILTER -->
-    <section class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
-
-        <h2 class="text-lg font-bold text-[var(--ink)]">
-            Cari Buku
-        </h2>
-
-        <form method="GET" action="/katalog"
-              class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-
-            <div>
-                <label for="q"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Judul atau Penulis
-                </label>
-
-                <input
-                    type="text"
-                    id="q"
-                    name="q"
-                    value="{{ q }}"
-                    placeholder="Masukkan judul atau nama penulis..."
-                    class="w-full rounded-md border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
+              {% if book['stock'] > 0 %}
+              <span class="sp-status text-xs text-[var(--sp-positive-ink)]">
+                <span class="sp-dot sp-dot--positive" aria-hidden="true"></span>
+                <span>Tersedia</span>
+              </span>
+              {% else %}
+              <span class="sp-status text-xs text-[var(--sp-danger-ink)]">
+                <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+                <span>Habis</span>
+              </span>
+              {% endif %}
             </div>
 
-            <div>
-                <label for="kategori"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Kategori Buku
-                </label>
-
-                <select
-                    id="kategori"
-                    name="kategori"
-                    class="w-full rounded-md border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
-
-                    <option value="">Semua Kategori</option>
-
-                    {% for category in categories %}
-                    <option
-                        value="{{ category['category'] }}"
-                        {% if kategori == category['category'] %}selected{% endif %}>
-                        {{ category['category'] }}
-                    </option>
-                    {% endfor %}
-
-                </select>
-            </div>
-
-            <div class="flex items-end gap-2">
-                <button
-                    type="submit"
-                    class="flex-1 rounded-md bg-[var(--teal)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--teal-dark)]">
-                    Cari Buku
-                </button>
-
-                <a href="/katalog"
-                   class="rounded-md border border-[var(--line)] px-4 py-3 text-sm font-semibold text-[var(--ink)] hover:bg-gray-50">
-                    Reset
+            <div class="mt-3">
+              <h3 class="line-clamp-2 min-h-[2.75rem] text-base font-medium leading-snug text-[var(--sp-ink)]">
+                <a href="/katalog/{{ book['id'] }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+                  {{ book['title'] }}
                 </a>
+              </h3>
+              <p class="mt-1.5 truncate text-xs text-[var(--sp-secondary)]">
+                {{ book['author'] }}
+              </p>
             </div>
+          </div>
 
-        </form>
-    </section>
-
-
-    <!-- DAFTAR BUKU -->
-    <section>
-
-        <div class="mb-5 flex items-center justify-between">
-            <h2 class="text-xl font-bold text-[var(--ink)]">
-                Daftar Koleksi Buku
-            </h2>
-
-            <span class="text-sm text-[var(--muted)]">
-                {{ books|length }} buku
-            </span>
-        </div>
-
-
-        {% if books %}
-
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-
-            {% for book in books %}
-
-            <article class="flex flex-col rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-
-                <div class="flex items-start justify-between gap-3">
-
-                    <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">
-                        {{ book['category'] }}
-                    </span>
-
-                    {% if book['stock'] > 0 %}
-                    <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                        Tersedia
-                    </span>
-                    {% else %}
-                    <span class="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
-                        Stok Habis
-                    </span>
-                    {% endif %}
-
-                </div>
-
-
-                <div class="mt-5 flex-1">
-
-                    <h3 class="text-xl font-bold text-[var(--ink)]">
-                        {{ book['title'] }}
-                    </h3>
-
-                    <p class="mt-2 text-sm text-[var(--muted)]">
-                        Penulis: {{ book['author'] }}
-                    </p>
-
-                    <p class="mt-4 text-sm leading-6 text-[var(--muted)]">
-                        {% if book['synopsis']|length > 120 %}
-                            {{ book['synopsis'][:120] }}...
-                        {% else %}
-                            {{ book['synopsis'] }}
-                        {% endif %}
-                    </p>
-
-                    <div class="mt-5 border-t border-[var(--line)] pt-4">
-                        <p class="text-sm text-[var(--muted)]">
-                            Stok tersedia
-                        </p>
-
-                        <p class="mt-1 text-2xl font-bold text-[var(--teal)]">
-                            {{ book['stock'] }}
-                            <span class="text-sm font-normal text-[var(--muted)]">
-                                eksemplar
-                            </span>
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <!-- DETAIL -->
-                <a href="/katalog/{{ book['id'] }}"
-                   class="mt-5 block rounded-md bg-[var(--teal)] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[var(--teal-dark)]">
-                    Lihat Detail Buku
-                </a>
-
-
-                <!-- EDIT -->
-                <details class="mt-3 rounded-md border border-[var(--line)]">
-
-                    <summary class="cursor-pointer px-4 py-3 text-center text-sm font-semibold text-[var(--ink)] hover:bg-gray-50">
-                        Edit Informasi Buku
-                    </summary>
-
-                    <form
-                        action="/katalog/edit/{{ book['id'] }}"
-                        method="POST"
-                        class="space-y-3 border-t border-[var(--line)] p-4">
-
-                        <div>
-                            <label class="mb-1 block text-sm font-medium">
-                                Judul Buku
-                            </label>
-
-                            <input
-                                type="text"
-                                name="title"
-                                value="{{ book['title'] }}"
-                                required
-                                class="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-medium">
-                                Penulis
-                            </label>
-
-                            <input
-                                type="text"
-                                name="author"
-                                value="{{ book['author'] }}"
-                                required
-                                class="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-medium">
-                                Kategori
-                            </label>
-
-                            <input
-                                type="text"
-                                name="category"
-                                value="{{ book['category'] }}"
-                                required
-                                class="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-medium">
-                                Sinopsis
-                            </label>
-
-                            <textarea
-                                name="synopsis"
-                                rows="3"
-                                required
-                                class="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm">{{ book['synopsis'] }}</textarea>
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-medium">
-                                Stok
-                            </label>
-
-                            <input
-                                type="number"
-                                name="stock"
-                                value="{{ book['stock'] }}"
-                                min="0"
-                                required
-                                class="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm">
-                        </div>
-
-                        <button
-                            type="submit"
-                            class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-                            Simpan Perubahan
-                        </button>
-
-                    </form>
-
-                </details>
-
-
-                <!-- HAPUS -->
-                <form
-                    action="/katalog/hapus/{{ book['id'] }}"
-                    method="POST"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus buku ini? Riwayat peminjaman terkait juga dapat terhapus.');"
-                    class="mt-3">
-
-                    <button
-                        type="submit"
-                        class="w-full rounded-md border border-red-200 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50">
-                        Hapus Buku
-                    </button>
-
-                </form>
-
-            </article>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div class="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-6 py-16 text-center">
-
-            <h3 class="text-xl font-bold text-[var(--ink)]">
-                Buku Tidak Ditemukan
-            </h3>
-
-            <p class="mt-2 text-sm text-[var(--muted)]">
-                Tidak ada buku yang sesuai dengan pencarian atau kategori tersebut.
+          <!-- Ringkasan Sinopsis & Stok -->
+          <div class="mt-4">
+            <p class="line-clamp-3 min-h-[3.6rem] text-xs leading-relaxed text-[var(--sp-secondary)]">
+              {% if book['synopsis']|length > 130 %}
+                {{ book['synopsis'][:130] }}...
+              {% else %}
+                {{ book['synopsis'] }}
+              {% endif %}
             </p>
 
-            <a href="/katalog"
-               class="mt-5 inline-block rounded-md bg-[var(--teal)] px-5 py-3 text-sm font-semibold text-white">
-                Tampilkan Semua Buku
+            <div class="mt-4 flex items-center justify-between border-t border-[var(--sp-line)] pt-3 text-xs">
+              <span class="text-[var(--sp-muted)]">Salinan tersedia</span>
+              <span class="font-mono-tabular font-medium {% if book['stock'] > 0 %}text-[var(--sp-ink)]{% else %}text-[var(--sp-danger-ink)]{% endif %}">
+                {{ book['stock'] }} eksemplar
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kelompok Tombol Aksi CRUD -->
+        <div class="mt-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <a href="/katalog/{{ book['id'] }}" class="sp-btn-sm sp-btn-primary flex-1">
+              Detail buku
             </a>
 
-        </div>
+            <button
+              type="button"
+              onclick="const panel = document.getElementById('edit-panel-{{ book['id'] }}'); panel.open = !panel.open;"
+              class="sp-btn-sm sp-btn-secondary"
+            >
+              Ubah
+            </button>
 
-        {% endif %}
-
-    </section>
-
-
-    <!-- FORM TAMBAH BUKU -->
-    <section id="form-tambah"
-             class="scroll-mt-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
-
-        <div>
-            <p class="text-sm font-semibold text-[var(--teal)]">
-                Manajemen Data
-            </p>
-
-            <h2 class="mt-2 text-2xl font-bold text-[var(--ink)]">
-                Tambah Buku Baru
-            </h2>
-
-            <p class="mt-2 text-sm text-[var(--muted)]">
-                Masukkan informasi buku yang akan ditambahkan ke katalog perpustakaan.
-            </p>
-        </div>
-
-
-        <form action="/katalog/tambah"
+            <form
+              action="/katalog/hapus/{{ book['id'] }}"
               method="POST"
-              class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+              onsubmit="return confirm('Hapus buku ini dari katalog? Riwayat peminjaman terkait juga dapat terhapus.');"
+            >
+              <button type="submit" class="sp-btn-sm sp-btn-danger">
+                Hapus
+              </button>
+            </form>
+          </div>
 
-            <div>
-                <label for="title"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Judul Buku
-                </label>
+          <!-- Panel Edit Inline -->
+          <details id="edit-panel-{{ book['id'] }}" class="rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)]">
+            <summary class="px-3 py-2 text-xs font-medium text-[var(--sp-secondary)] hover:text-[var(--sp-ink)]">
+              Formulir pembaruan KAT·{{ "%03d"|format(book['id']) }}
+            </summary>
 
+            <form
+              action="/katalog/edit/{{ book['id'] }}"
+              method="POST"
+              class="space-y-3 border-t border-[var(--sp-line)] bg-[var(--sp-surface)] p-4"
+            >
+              <div>
+                <label for="edit-title-{{ book['id'] }}" class="mb-1 block text-xs font-medium text-[var(--sp-secondary)]">Judul buku</label>
                 <input
-                    type="text"
-                    id="title"
-                    name="title"
-                    placeholder="Masukkan judul buku"
-                    required
-                    class="w-full rounded-md border border-[var(--line)] px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
-            </div>
+                  id="edit-title-{{ book['id'] }}"
+                  type="text"
+                  name="title"
+                  value="{{ book['title'] }}"
+                  required
+                  class="sp-input"
+                >
+              </div>
 
-
-            <div>
-                <label for="author"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Nama Penulis
-                </label>
-
+              <div>
+                <label for="edit-author-{{ book['id'] }}" class="mb-1 block text-xs font-medium text-[var(--sp-secondary)]">Penulis</label>
                 <input
+                  id="edit-author-{{ book['id'] }}"
+                  type="text"
+                  name="author"
+                  value="{{ book['author'] }}"
+                  required
+                  class="sp-input"
+                >
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="edit-category-{{ book['id'] }}" class="mb-1 block text-xs font-medium text-[var(--sp-secondary)]">Kategori</label>
+                  <input
+                    id="edit-category-{{ book['id'] }}"
                     type="text"
-                    id="author"
-                    name="author"
-                    placeholder="Masukkan nama penulis"
-                    required
-                    class="w-full rounded-md border border-[var(--line)] px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
-            </div>
-
-
-            <div>
-                <label for="category"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Kategori Buku
-                </label>
-
-                <input
-                    type="text"
-                    id="category"
                     name="category"
-                    placeholder="Contoh: Teknologi, Novel, Pendidikan"
+                    value="{{ book['category'] }}"
                     required
-                    class="w-full rounded-md border border-[var(--line)] px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
-            </div>
+                    class="sp-input"
+                  >
+                </div>
 
-
-            <div>
-                <label for="stock"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Jumlah Stok
-                </label>
-
-                <input
+                <div>
+                  <label for="edit-stock-{{ book['id'] }}" class="mb-1 block text-xs font-medium text-[var(--sp-secondary)]">Stok</label>
+                  <input
+                    id="edit-stock-{{ book['id'] }}"
                     type="number"
-                    id="stock"
                     name="stock"
+                    value="{{ book['stock'] }}"
                     min="0"
-                    value="1"
                     required
-                    class="w-full rounded-md border border-[var(--line)] px-4 py-3 text-sm outline-none focus:border-[var(--teal)]">
-            </div>
+                    class="sp-input font-mono-tabular"
+                  >
+                </div>
+              </div>
 
-
-            <div class="md:col-span-2">
-                <label for="synopsis"
-                       class="mb-2 block text-sm font-medium text-[var(--ink)]">
-                    Sinopsis Buku
-                </label>
-
+              <div>
+                <label for="edit-synopsis-{{ book['id'] }}" class="mb-1 block text-xs font-medium text-[var(--sp-secondary)]">Sinopsis</label>
                 <textarea
-                    id="synopsis"
-                    name="synopsis"
-                    rows="5"
-                    placeholder="Tuliskan sinopsis atau deskripsi buku..."
-                    required
-                    class="w-full rounded-md border border-[var(--line)] px-4 py-3 text-sm outline-none focus:border-[var(--teal)]"></textarea>
-            </div>
+                  id="edit-synopsis-{{ book['id'] }}"
+                  name="synopsis"
+                  rows="3"
+                  required
+                  class="sp-textarea"
+                >{{ book['synopsis'] }}</textarea>
+              </div>
 
+              <button type="submit" class="sp-btn-sm sp-btn-primary w-full">
+                Simpan perubahan
+              </button>
+            </form>
+          </details>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State Katalog -->
+    <div class="sp-card border-dashed px-6 py-14 text-center">
+      <p class="sp-call-no justify-center">0 hasil</p>
+      <h3 class="mt-3 text-lg font-medium text-[var(--sp-ink)]">Buku tidak ditemukan</h3>
+      <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--sp-secondary)]">
+        Tidak ada koleksi yang cocok dengan kata kunci atau kategori yang dipilih
+      </p>
+      <a href="/katalog" class="sp-btn sp-btn-primary mt-5">
+        Tampilkan semua buku
+      </a>
+    </div>
+    {% endif %}
+  </section>
 
-            <div class="flex flex-col gap-3 sm:flex-row md:col-span-2">
+  <!-- Formulir Tambah Buku Baru -->
+  <section id="form-tambah" aria-labelledby="add-book-heading" class="sp-card scroll-mt-20 p-6 sm:p-8">
+    <div class="border-b border-[var(--sp-line)] pb-4">
+      <span class="sp-call-no">Registrasi inventaris</span>
+      <h2 id="add-book-heading" class="mt-2 text-xl font-medium text-[var(--sp-ink)]">Tambah buku baru</h2>
+      <p class="mt-1 text-sm text-[var(--sp-secondary)]">
+        Buku yang ditambahkan langsung terindeks pada katalog pencarian dan matriks rekomendasi TF-IDF
+      </p>
+    </div>
 
-                <button
-                    type="submit"
-                    class="rounded-md bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--teal-dark)]">
-                    Simpan Buku
-                </button>
+    <form action="/katalog/tambah" method="POST" class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
+        <label for="title" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Judul buku
+        </label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          placeholder="Judul buku"
+          required
+          class="sp-input"
+        >
+      </div>
 
-                <button
-                    type="reset"
-                    class="rounded-md border border-[var(--line)] px-6 py-3 text-sm font-semibold text-[var(--ink)] hover:bg-gray-50">
-                    Kosongkan Form
-                </button>
+      <div>
+        <label for="author" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Nama penulis
+        </label>
+        <input
+          type="text"
+          id="author"
+          name="author"
+          placeholder="Nama penulis"
+          required
+          class="sp-input"
+        >
+      </div>
 
-            </div>
+      <div>
+        <label for="category" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Kategori keilmuan
+        </label>
+        <input
+          type="text"
+          id="category"
+          name="category"
+          placeholder="Misal: Teknologi, Sejarah, Sains"
+          required
+          class="sp-input"
+        >
+      </div>
 
-        </form>
+      <div>
+        <label for="stock" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Jumlah eksemplar
+        </label>
+        <input
+          type="number"
+          id="stock"
+          name="stock"
+          min="0"
+          value="1"
+          required
+          class="sp-input font-mono-tabular"
+        >
+      </div>
 
-    </section>
+      <div class="md:col-span-2">
+        <label for="synopsis" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Sinopsis buku
+        </label>
+        <textarea
+          id="synopsis"
+          name="synopsis"
+          rows="4"
+          placeholder="Ringkasan isi dan topik bahasan buku"
+          required
+          class="sp-textarea"
+        ></textarea>
+      </div>
 
+      <div class="flex flex-col gap-3 sm:flex-row md:col-span-2">
+        <button type="submit" class="sp-btn sp-btn-primary">
+          Simpan ke katalog
+        </button>
+        <button type="reset" class="sp-btn sp-btn-secondary">
+          Kosongkan formulir
+        </button>
+      </div>
+    </form>
+  </section>
 </div>
-
 {% endblock %}

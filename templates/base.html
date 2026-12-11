@@ -3,49 +3,391 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ page_title|default('Smart Library RecSys') }}</title>
+  <title>{{ page_title|default('SmartPustaka · Perpustakaan Kampus') }}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=glass1">
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen antialiased">
+  <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
+
+  {% set is_anggota_page = request is defined and request.url.path.startswith('/auth/anggota') %}
+  {% set session_role = request.cookies.get('user_role') if request is defined else None %}
+  {% set session_name = request.cookies.get('user_nama') if request is defined else None %}
+
   <div class="min-h-screen lg:flex">
-    <aside class="w-full border-b border-[var(--line)] bg-[var(--surface)] lg:min-h-screen lg:w-72 lg:border-b-0 lg:border-r">
-      <div class="p-6">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[var(--teal)]">Perpustakaan kampus</p>
-        <a href="/" class="mt-2 block text-2xl font-bold text-[var(--ink)]">Smart Library</a>
-        <p class="mt-2 text-sm text-[var(--muted)]">Ruang kerja untuk sirkulasi, katalog, dan rekomendasi buku.</p>
-      </div>
-      <nav aria-label="Navigasi utama" class="px-3 pb-5">
-        <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Modul sistem</p>
-        <div class="space-y-1">
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/rekomendasi" {% if active_page == 'recommendations' %}aria-current="page"{% endif %}>Rekomendasi Buku</a>
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/katalog" {% if active_page == 'catalog' %}aria-current="page"{% endif %}>Katalog Buku</a>
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/sirkulasi" {% if active_page == 'circulation' %}aria-current="page"{% endif %}>Sirkulasi Buku</a>
-          {% set is_anggota_page = request is defined and request.url.path.startswith('/auth/anggota') %}
-          {% set session_role = request.cookies.get('user_role') if request is defined else None %}
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/auth/login" {% if active_page == 'auth' and not is_anggota_page %}aria-current="page"{% endif %}>Akun & Auth</a>
-          {% if session_role in ('petugas', 'pengelola') %}
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/auth/anggota" {% if is_anggota_page %}aria-current="page"{% endif %}>Manajemen Anggota</a>
-          {% endif %}
-          <a class="module-link block rounded-md px-3 py-3 text-sm" href="/analytics/laporan" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>Laporan & Analitik</a>
+    <div
+      id="sidebar-backdrop"
+      class="fixed inset-0 z-40 hidden bg-black/30 lg:hidden"
+      onclick="toggleMobileSidebar(false)"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Sidebar Navigasi Utama (256px, 4px Grid, Dense Rows) -->
+    <aside
+      id="app-sidebar"
+      class="sp-sidebar fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col justify-between transition-transform duration-200 lg:sticky lg:inset-auto lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0"
+    >
+      <div class="flex-1 overflow-y-auto p-4">
+        <div class="flex items-center justify-between px-2 py-1">
+          <a href="/" class="flex items-center gap-2.5 text-[var(--sp-ink)] no-underline">
+            <span class="sp-brand-mark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-base font-medium leading-none text-[var(--sp-ink)]">SmartPustaka</span>
+              <span class="mt-1 block text-xs text-[var(--sp-muted)]">Perpustakaan kampus</span>
+            </div>
+          </a>
+
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--sp-secondary)] hover:bg-[var(--sp-surface-raised)] lg:hidden"
+            onclick="toggleMobileSidebar(false)"
+            aria-label="Tutup menu navigasi"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      </nav>
-    </aside>
-    <main class="min-w-0 flex-1">
-      <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
-        {% if not content_only and active_page == 'home' %}
-        <section aria-labelledby="home-title" class="max-w-3xl py-12">
-          <p class="text-sm font-semibold text-[var(--teal)]">Fondasi tugas besar RPL</p>
-          <h1 id="home-title" class="mt-4 text-5xl leading-tight sm:text-6xl">Koleksi lebih mudah dipahami, rekomendasi lebih relevan.</h1>
-          <p class="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted)]">Gunakan modul FR-04 untuk menguji rekomendasi berbasis riwayat peminjaman dan kemiripan isi buku.</p>
-          <a href="/rekomendasi" class="mt-8 inline-flex min-h-11 items-center rounded-md bg-[var(--teal)] px-5 py-3 font-semibold text-white hover:bg-[var(--teal-dark)]">Buka simulasi rekomendasi</a>
-        </section>
-        {% else %}
-          {% block content %}{% endblock %}
-        {% endif %}
+
+        <nav aria-label="Navigasi utama" class="mt-6">
+          <p class="sp-nav-label mb-2 px-3">Layanan &amp; koleksi</p>
+          <div class="space-y-1">
+            <a class="module-link sp-nav-link" href="/" {% if active_page == 'home' %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9v11h14V9" />
+              </svg>
+              <span>Ringkasan ruang baca</span>
+            </a>
+
+            <a class="module-link sp-nav-link" href="/rekomendasi" {% if active_page == 'recommendations' %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h10M4 18h7" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span>Rekomendasi buku</span>
+            </a>
+
+            <a class="module-link sp-nav-link" href="/katalog" {% if active_page == 'catalog' %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+              </svg>
+              <span>Katalog koleksi</span>
+            </a>
+
+            <a class="module-link sp-nav-link" href="/sirkulasi" {% if active_page == 'circulation' %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 3 4 4-4 4" />
+                <path d="M20 7H4" />
+                <path d="m8 21-4-4 4-4" />
+                <path d="M4 17h16" />
+              </svg>
+              <span>Sirkulasi peminjaman</span>
+            </a>
+          </div>
+
+          <p class="sp-nav-label mb-2 mt-6 px-3">Administrasi &amp; laporan</p>
+          <div class="space-y-1">
+            <a class="module-link sp-nav-link" href="/analytics/laporan" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="M8 16v-5M13 16V8M18 16v-3" />
+              </svg>
+              <span>Laporan &amp; analitik</span>
+            </a>
+
+            {% if session_role in ('petugas', 'pengelola') %}
+            <a class="module-link sp-nav-link" href="/auth/anggota" {% if is_anggota_page %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span>Manajemen Anggota</span>
+            </a>
+            {% endif %}
+
+            <a class="module-link sp-nav-link" href="/auth/login" {% if active_page == 'auth' and not is_anggota_page %}aria-current="page"{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M20 21a8 8 0 1 0-16 0" />
+              </svg>
+              <span>Akun &amp; sesi</span>
+            </a>
+          </div>
+        </nav>
       </div>
-    </main>
+
+      <div class="p-4">
+        <div class="sp-user-panel">
+          {% if session_role %}
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--sp-accent-soft)] text-xs font-medium text-[var(--sp-accent-ink)]" aria-hidden="true">
+              {{ (session_name or 'U')[:1] }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-[var(--sp-ink)]">{{ session_name or 'Pengguna aktif' }}</p>
+              <p class="text-xs capitalize text-[var(--sp-muted)]">Peran: {{ session_role }}</p>
+            </div>
+          </div>
+          <div class="mt-3">
+            <a href="/auth/logout" class="sp-btn-sm sp-btn-secondary w-full">
+              Keluar sesi
+            </a>
+          </div>
+          {% else %}
+          <div class="flex items-center justify-between gap-2">
+            <span class="sp-status text-xs">
+              <span class="sp-dot sp-dot--warning" aria-hidden="true"></span>
+              <span>Sesi pengunjung</span>
+            </span>
+          </div>
+          <p class="mt-1 text-xs text-[var(--sp-muted)]">Masuk untuk menyimpan peran anggota atau petugas</p>
+          <a href="/auth/login" class="sp-btn-sm sp-btn-secondary mt-3 w-full">
+            Masuk akun
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+
+    <!-- Kolom Konten Utama -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sp-topbar sticky top-0 z-30 flex items-center justify-between gap-4 px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="mobile-menu-button"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--sp-line-strong)] bg-[var(--sp-surface)] text-[var(--sp-ink)] hover:bg-[var(--sp-surface-subtle)] lg:hidden"
+            onclick="toggleMobileSidebar(true)"
+            aria-controls="app-sidebar"
+            aria-expanded="false"
+            aria-label="Buka menu navigasi"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <span class="sp-call-no">INDX·SP</span>
+            <span class="hidden text-xs text-[var(--sp-muted)] sm:inline">Katalog, sirkulasi &amp; rekomendasi pustaka</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          {% if session_role %}
+          <span class="sp-status text-xs">
+            <span class="sp-dot sp-dot--accent" aria-hidden="true"></span>
+            <span class="hidden sm:inline text-[var(--sp-ink)]">{{ session_name or 'Pengguna' }}</span>
+            <span class="font-mono-tabular text-[var(--sp-muted)]">({{ session_role }})</span>
+          </span>
+          {% else %}
+          <a href="/auth/login" class="text-xs font-medium text-[var(--sp-secondary)] no-underline hover:text-[var(--sp-ink)]">
+            Masuk akun
+          </a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main id="main-content" class="min-w-0 flex-1">
+        <div class="mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
+          {% if not content_only and active_page == 'home' %}
+          {% set hs = home_stats if home_stats is defined else {'total_books': 0, 'available_stock': 0, 'total_stock': 0, 'active_loans': 0, 'pending_loans': 0, 'total_transactions': 0, 'categories_count': 0} %}
+          <div class="space-y-8">
+            <!-- Asymmetric Split Hero: Calm Editorial Copy + Real Catalog & TF-IDF Specimen -->
+            <section aria-labelledby="home-title" class="sp-panel p-6 sm:p-8 lg:p-10">
+              <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-6">
+                  <span class="sp-call-no">Katalog &amp; sirkulasi kampus</span>
+                  <h1 id="home-title" class="font-display-serif mt-4 text-4xl text-[var(--sp-ink)] sm:text-5xl">
+                    Telusuri koleksi ruang baca dan temukan rujukan yang berdekatan
+                  </h1>
+                  <p class="mt-4 max-w-xl text-base leading-relaxed text-[var(--sp-secondary)]">
+                    Catat peminjaman dan pengembalian eksemplar, pantau keterlambatan denda harian, serta telusuri kemiripan topik antarjudul dengan vektor TF-IDF di satu meja kerja pustaka.
+                  </p>
+                  <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <a href="/rekomendasi" class="sp-btn sp-btn-primary">
+                      Uji rekomendasi buku
+                    </a>
+                    <a href="/katalog" class="sp-btn sp-btn-secondary">
+                      Telusuri katalog
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Moment: Kartu Indeks Pustaka & Vektor Kemiripan Langsung dari SQLite -->
+                <div class="lg:col-span-6">
+                  <div class="rounded-xl border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-5">
+                    {% if featured_book is defined and featured_book %}
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sp-line)] pb-3">
+                      <span class="sp-call-no">KAT·{{ "%03d"|format(featured_book.id) }} · {{ featured_book.category }}</span>
+                      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+                        {{ featured_book.loan_count }}x dipinjam · stok {{ featured_book.stock }}/{{ featured_book.total_stock }}
+                      </span>
+                    </div>
+
+                    <div class="sp-monograph-header mt-4 bg-[var(--sp-surface)]">
+                      <p class="text-xs text-[var(--sp-muted)]">Koleksi acuan terpopuler</p>
+                      <h2 class="mt-1 text-lg font-medium text-[var(--sp-ink)]">
+                        <a href="/katalog/{{ featured_book.id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+                          {{ featured_book.title }}
+                        </a>
+                      </h2>
+                      <p class="mt-1 text-sm text-[var(--sp-secondary)]">{{ featured_book.author }}</p>
+                    </div>
+
+                    {% if specimen_matches is defined and specimen_matches %}
+                    <div class="mt-4 space-y-2">
+                      <div class="flex items-center justify-between text-xs text-[var(--sp-muted)]">
+                        <span>Rujukan terdekat (TF-IDF cosine)</span>
+                        <span class="font-mono-tabular">Skor kemiripan</span>
+                      </div>
+                      {% for match in specimen_matches %}
+                      <a href="/katalog/{{ match.book_id }}" class="flex items-center justify-between gap-4 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface)] px-3 py-2.5 no-underline hover:border-[var(--sp-line-strong)]">
+                        <div class="min-w-0 flex-1">
+                          <p class="truncate text-sm font-medium text-[var(--sp-ink)]">{{ match.title }}</p>
+                          <p class="truncate text-xs text-[var(--sp-muted)]">{{ match.author }} · {{ match.category }}</p>
+                        </div>
+                        <div class="w-28 shrink-0 text-right">
+                          <span class="font-mono-tabular text-xs font-medium text-[var(--sp-accent-ink)]">{{ "%.1f"|format(match.score_percent|float) }}%</span>
+                          <div class="score-bar mt-1" aria-hidden="true">
+                            <span style="width: {{ [match.score_percent, 100]|min }}%"></span>
+                          </div>
+                        </div>
+                      </a>
+                      {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="py-8 text-center">
+                      <p class="text-sm font-medium text-[var(--sp-ink)]">Katalog belum berisi koleksi</p>
+                      <p class="mt-1 text-xs text-[var(--sp-muted)]">Tambahkan buku pertama melalui halaman katalog untuk mengaktifkan indeks TF-IDF</p>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Varied Rhythm: 4 Stat Numbers + Structured Module Directory Table -->
+            <section aria-label="Ringkasan inventaris dan sirkulasi" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div class="sp-card p-5">
+                <p class="text-xs text-[var(--sp-secondary)]">Judul terdaftar</p>
+                <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.total_books }}</p>
+                <p class="mt-2 text-xs text-[var(--sp-muted)]">{{ hs.categories_count }} kategori keilmuan</p>
+              </div>
+              <div class="sp-card p-5">
+                <p class="text-xs text-[var(--sp-secondary)]">Eksemplar tersedia</p>
+                <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.available_stock }}</p>
+                <p class="mt-2 text-xs text-[var(--sp-muted)]">Dari {{ hs.total_stock }} total salinan</p>
+              </div>
+              <div class="sp-card p-5">
+                <p class="text-xs text-[var(--sp-secondary)]">Pinjaman aktif</p>
+                <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.active_loans }}</p>
+                <p class="mt-2 text-xs text-[var(--sp-muted)]">{{ hs.pending_loans }} menunggu verifikasi</p>
+              </div>
+              <div class="sp-card p-5">
+                <p class="text-xs text-[var(--sp-secondary)]">Riwayat sirkulasi</p>
+                <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.total_transactions }}</p>
+                <p class="mt-2 text-xs text-[var(--sp-muted)]">Transaksi tercatat di basis data</p>
+              </div>
+            </section>
+
+            <section aria-labelledby="quick-modules-heading" class="sp-card overflow-hidden">
+              <div class="flex items-center justify-between border-b border-[var(--sp-line)] px-6 py-4">
+                <h2 id="quick-modules-heading" class="text-base font-medium text-[var(--sp-ink)]">Direktori modul ruang kerja</h2>
+                <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">FR-01 s.d. FR-05</span>
+              </div>
+              <div class="divide-y divide-[var(--sp-line)]">
+                <a href="/rekomendasi" class="flex flex-col justify-between gap-2 px-6 py-4 no-underline transition-colors hover:bg-[var(--sp-surface-subtle)] sm:flex-row sm:items-center">
+                  <div class="flex items-baseline gap-4">
+                    <span class="sp-call-tag">FR-04</span>
+                    <div>
+                      <h3 class="text-sm font-medium text-[var(--sp-ink)]">Simulasi rekomendasi buku</h3>
+                      <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Profil riwayat pinjam anggota dan kemiripan kosakata sinopsis berbasis TF-IDF</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Buka simulator</span>
+                </a>
+
+                <a href="/katalog" class="flex flex-col justify-between gap-2 px-6 py-4 no-underline transition-colors hover:bg-[var(--sp-surface-subtle)] sm:flex-row sm:items-center">
+                  <div class="flex items-baseline gap-4">
+                    <span class="sp-call-tag">FR-02</span>
+                    <div>
+                      <h3 class="text-sm font-medium text-[var(--sp-ink)]">Katalog koleksi buku</h3>
+                      <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Pencarian judul dan penulis, penyaringan kategori, serta pembaruan stok eksemplar</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Buka katalog</span>
+                </a>
+
+                <a href="/sirkulasi" class="flex flex-col justify-between gap-2 px-6 py-4 no-underline transition-colors hover:bg-[var(--sp-surface-subtle)] sm:flex-row sm:items-center">
+                  <div class="flex items-baseline gap-4">
+                    <span class="sp-call-tag">FR-03</span>
+                    <div>
+                      <h3 class="text-sm font-medium text-[var(--sp-ink)]">Sirkulasi peminjaman &amp; denda</h3>
+                      <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Pengajuan pinjam anggota, persetujuan petugas, pengembalian, dan hitung denda keterlambatan</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Kelola sirkulasi</span>
+                </a>
+
+                <a href="/analytics/laporan" class="flex flex-col justify-between gap-2 px-6 py-4 no-underline transition-colors hover:bg-[var(--sp-surface-subtle)] sm:flex-row sm:items-center">
+                  <div class="flex items-baseline gap-4">
+                    <span class="sp-call-tag">FR-05</span>
+                    <div>
+                      <h3 class="text-sm font-medium text-[var(--sp-ink)]">Laporan &amp; analitik sirkulasi</h3>
+                      <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Distribusi peminjaman per kategori, proporsi status transaksi, peringkat buku, dan unduh CSV</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Lihat laporan</span>
+                </a>
+              </div>
+            </section>
+          </div>
+          {% else %}
+            {% block content %}{% endblock %}
+          {% endif %}
+        </div>
+      </main>
+
+      <footer class="border-t border-[var(--sp-line)] px-6 py-4 text-xs text-[var(--sp-muted)] lg:px-8">
+        <div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <p class="text-[var(--sp-secondary)]">SmartPustaka · Sistem katalog, sirkulasi, dan rekomendasi perpustakaan</p>
+          <p class="font-mono-tabular">FastAPI · SQLite · TF-IDF Cosine</p>
+        </div>
+      </footer>
+    </div>
   </div>
+
+  <script>
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const btn = document.getElementById('mobile-menu-button');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        toggleMobileSidebar(false);
+      }
+    });
+  </script>
 </body>
 </html>

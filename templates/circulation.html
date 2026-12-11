@@ -3,143 +3,140 @@
 {% block content %}
 <div class="space-y-8">
   <!-- Header Halaman -->
-  <header class="border-b border-[var(--line)] pb-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[var(--teal)]">Modul FR-03 • Sirkulasi Perpustakaan</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">Peminjaman &amp; Pengembalian Buku</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-          Kelola pengajuan peminjaman anggota, verifikasi stok oleh petugas, serta pencatatan pengembalian dan denda keterlambatan
-          (<strong class="font-semibold text-[var(--ink)]">Rp {{ "{:,}".format(fine_per_day).replace(",", ".") }}/hari</strong> setelah masa pinjam {{ loan_duration_days }} hari).
-        </p>
-      </div>
-      <div class="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--muted)]">
-        <span class="h-2 w-2 rounded-full bg-[var(--teal)]"></span>
-        <span>Aturan: Maks. {{ loan_duration_days }} Hari</span>
-      </div>
+  <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 lg:flex-row lg:items-end">
+    <div class="max-w-2xl">
+      <span class="sp-call-no">FR·03 · Sirkulasi perpustakaan</span>
+      <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">Peminjaman &amp; pengembalian buku</h1>
+      <p class="mt-2 text-sm text-[var(--sp-secondary)]">
+        Verifikasi pengajuan pinjam anggota, catat pengembalian eksemplar, dan hitung denda keterlambatan harian
+      </p>
     </div>
+
+    <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+      Masa pinjam {{ loan_duration_days }} hari · Denda Rp {{ "{:,}".format(fine_per_day).replace(",", ".") }}/hari
+    </p>
   </header>
 
   <!-- Notifikasi Flash Message -->
   {% if flash_msg %}
   <div
     role="alert"
-    class="flex items-start justify-between gap-4 rounded-xl border px-4 py-3.5 text-sm shadow-sm {% if flash_type == 'error' %}border-rose-300 bg-rose-50 text-rose-900{% else %}border-emerald-300 bg-emerald-50 text-emerald-900{% endif %}"
+    class="sp-alert flex items-start justify-between gap-4 border {% if flash_type == 'error' %}border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]{% else %}border-emerald-200 bg-[var(--sp-positive-bg)] text-[var(--sp-positive-ink)]{% endif %}"
   >
-    <div class="flex items-start gap-3">
-      <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold {% if flash_type == 'error' %}bg-rose-600 text-white{% else %}bg-emerald-600 text-white{% endif %}">
-        {% if flash_type == 'error' %}!{% else %}&#10003;{% endif %}
-      </span>
-      <p class="font-medium leading-5">{{ flash_msg }}</p>
+    <div class="flex items-center gap-3">
+      <span class="sp-dot {% if flash_type == 'error' %}sp-dot--danger{% else %}sp-dot--positive{% endif %}" aria-hidden="true"></span>
+      <p class="font-medium">{{ flash_msg }}</p>
     </div>
-    <a href="/sirkulasi?status_filter={{ active_filter }}" class="shrink-0 text-xs font-semibold underline opacity-75 hover:opacity-100">Tutup</a>
+    <a href="/sirkulasi?status_filter={{ active_filter }}" class="shrink-0 text-xs font-medium underline opacity-80 hover:opacity-100">Tutup</a>
   </div>
   {% endif %}
 
-  <!-- Kartu Ringkasan Status Sirkulasi -->
-  <section aria-label="Ringkasan sirkulasi" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Menunggu Verifikasi</p>
-      <p class="mt-2 text-3xl font-bold text-amber-600">{{ stats.menunggu }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Perlu persetujuan petugas</p>
+  <!-- Kartu Ringkasan Status Sirkulasi (Numbers Only, Uniform Ink) -->
+  <section aria-label="Ringkasan sirkulasi" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="sp-card p-5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-[var(--sp-secondary)]">Menunggu verifikasi</p>
+        {% if stats.menunggu > 0 %}
+        <span class="sp-dot sp-dot--warning" aria-hidden="true"></span>
+        {% endif %}
+      </div>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.menunggu }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Perlu persetujuan petugas</p>
     </div>
 
-    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Sedang Dipinjam</p>
-      <p class="mt-2 text-3xl font-bold text-[var(--teal)]">{{ stats.dipinjam }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Buku aktif di tangan anggota</p>
+    <div class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Sedang dipinjam</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.dipinjam }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Salinan aktif di anggota</p>
     </div>
 
-    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Terlambat &amp; Estimasi Denda</p>
-      <p class="mt-2 text-3xl font-bold text-rose-600">{{ stats.terlambat }}</p>
-      <p class="mt-1 text-xs font-medium text-rose-700">
-        Total: Rp {{ "{:,}".format(stats.total_estimasi_denda).replace(",", ".") }}
+    <div class="sp-card p-5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-[var(--sp-secondary)]">Melewati jatuh tempo</p>
+        {% if stats.terlambat > 0 %}
+        <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+        {% endif %}
+      </div>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.terlambat }}</p>
+      <p class="font-mono-tabular mt-2 text-xs text-[var(--sp-muted)]">
+        Estimasi Rp {{ "{:,}".format(stats.total_estimasi_denda).replace(",", ".") }}
       </p>
     </div>
 
-    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Telah Dikembalikan</p>
-      <p class="mt-2 text-3xl font-bold text-emerald-700">{{ stats.dikembalikan }}</p>
-      <p class="mt-1 text-xs text-[var(--muted)]">Riwayat transaksi selesai</p>
+    <div class="sp-card p-5">
+      <p class="text-xs text-[var(--sp-secondary)]">Telah dikembalikan</p>
+      <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.dikembalikan }}</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">Transaksi selesai</p>
     </div>
   </section>
 
   <!-- Form Pengajuan Peminjaman Buku -->
-  <section aria-labelledby="form-pinjam-title" class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-    <div class="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+  <section aria-labelledby="form-pinjam-title" class="sp-card p-6">
+    <div class="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
       <div>
-        <h2 id="form-pinjam-title" class="text-lg font-bold text-[var(--ink)]">Form Pengajuan Pinjam Buku</h2>
-        <p class="text-sm text-[var(--muted)]">Pengajuan baru akan tercatat dengan status <strong>Menunggu</strong> hingga disetujui petugas.</p>
+        <h2 id="form-pinjam-title" class="text-base font-medium text-[var(--sp-ink)]">Pengajuan peminjaman baru</h2>
+        <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Pengajuan masuk ke antrean menunggu sebelum stok dikurangi oleh petugas</p>
       </div>
-      <span class="inline-flex w-fit items-center rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[var(--teal)]">
-        {{ available_books|length }} Judul Tersedia
+      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+        {{ available_books|length }} judul siap dipinjam
       </span>
     </div>
 
-    <form action="/sirkulasi/pinjam" method="post" class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-      <div class="md:col-span-5">
-        <label for="user_id" class="block text-xs font-semibold uppercase tracking-wide text-[var(--ink)]">
-          Pilih Anggota Peminjam
+    <form action="/sirkulasi/pinjam" method="post" class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-4">
+        <label for="user_id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Anggota peminjam
         </label>
-        <select
-          id="user_id"
-          name="user_id"
-          required
-          class="mt-1.5 block w-full rounded-lg border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm text-[var(--ink)] shadow-sm focus:border-[var(--teal)] focus:outline-none focus:ring-2 focus:ring-[var(--teal)]/20"
-        >
-          <option value="" disabled selected>-- Pilih Anggota --</option>
+        <select id="user_id" name="user_id" required class="sp-select">
+          <option value="" disabled selected>Pilih anggota</option>
           {% for user in users %}
           <option value="{{ user.id }}">
-            #{{ user.id }} — {{ user.name }} ({{ user.role|capitalize }} • {{ user.email }})
+            #{{ user.id }} · {{ user.name }} ({{ user.role }})
           </option>
           {% endfor %}
         </select>
       </div>
 
-      <div class="md:col-span-5">
-        <label for="book_id" class="block text-xs font-semibold uppercase tracking-wide text-[var(--ink)]">
-          Pilih Buku Tersedia (Stok &gt; 0)
+      <div class="lg:col-span-5">
+        <label for="book_id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Koleksi tersedia
         </label>
-        <select
-          id="book_id"
-          name="book_id"
-          required
-          class="mt-1.5 block w-full rounded-lg border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm text-[var(--ink)] shadow-sm focus:border-[var(--teal)] focus:outline-none focus:ring-2 focus:ring-[var(--teal)]/20"
-        >
-          <option value="" disabled selected>-- Pilih Koleksi Buku --</option>
+        <select id="book_id" name="book_id" required class="sp-select">
+          <option value="" disabled selected>Pilih buku</option>
           {% for book in available_books %}
           <option value="{{ book.id }}">
-            {{ book.title }} — {{ book.author }} [Stok: {{ book.stock }}/{{ book.total_stock }}]
+            {{ book.title }} · {{ book.author }} ({{ book.stock }}/{{ book.total_stock }})
           </option>
           {% endfor %}
         </select>
       </div>
 
-      <div class="md:col-span-2">
+      <div class="lg:col-span-3">
         <button
           type="submit"
           {% if not available_books %}disabled{% endif %}
-          class="inline-flex min-h-[42px] w-full items-center justify-center rounded-lg bg-[var(--teal)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+          class="sp-btn sp-btn-primary w-full whitespace-nowrap disabled:opacity-50"
         >
-          Ajukan Pinjam
+          Ajukan pinjam
         </button>
       </div>
     </form>
   </section>
 
   <!-- Daftar Transaksi Sirkulasi -->
-  <section aria-labelledby="daftar-transaksi-title" class="rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-    <div class="border-b border-[var(--line)] p-6">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+  <section aria-labelledby="daftar-transaksi-title" class="sp-card overflow-hidden">
+    <div class="border-b border-[var(--sp-line)] p-6">
+      <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h2 id="daftar-transaksi-title" class="text-lg font-bold text-[var(--ink)]">Daftar Transaksi Sirkulasi</h2>
-          <p class="text-sm text-[var(--muted)]">Menampilkan {{ transactions|length }} transaksi peminjaman &amp; pengembalian buku.</p>
+          <h2 id="daftar-transaksi-title" class="text-base font-medium text-[var(--sp-ink)]">Buku catatan sirkulasi</h2>
+          <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">
+            <span class="font-mono-tabular font-medium text-[var(--sp-ink)]">{{ transactions|length }}</span> transaksi pada saringan saat ini
+          </p>
         </div>
 
         <!-- Filter Tab Status & Pencarian Cepat -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div class="flex flex-wrap gap-1.5">
+          <div class="flex flex-wrap gap-1" role="group" aria-label="Saring status transaksi">
             {% set filters = [
               ('semua', 'Semua'),
               ('menunggu', 'Menunggu'),
@@ -150,126 +147,120 @@
             {% for key, label in filters %}
             <a
               href="/sirkulasi?status_filter={{ key }}"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {% if active_filter == key %}bg-[var(--teal)] text-white{% else %}border border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--ink)]{% endif %}"
+              class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1 text-xs font-medium no-underline transition-colors {% if active_filter == key %}bg-[var(--sp-ink)] text-white{% else %}border border-[var(--sp-line-strong)] bg-[var(--sp-surface)] text-[var(--sp-secondary)] hover:bg-[var(--sp-surface-subtle)] hover:text-[var(--sp-ink)]{% endif %}"
             >
               {{ label }}
             </a>
             {% endfor %}
           </div>
 
-          <input
-            type="search"
-            id="search-circulation"
-            placeholder="Cari nama atau judul buku..."
-            class="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--teal)] focus:outline-none sm:w-56"
-          >
+          <div class="sm:w-56">
+            <label for="search-circulation" class="sr-only">Cari anggota atau judul buku</label>
+            <input
+              type="search"
+              id="search-circulation"
+              placeholder="Cari anggota atau judul"
+              class="sp-input !min-h-[36px] !py-1.5 text-xs"
+            >
+          </div>
         </div>
       </div>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-[var(--line)] text-left text-sm" id="circulation-table">
-        <thead class="bg-black/[0.02] text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+      <table class="sp-table" id="circulation-table">
+        <thead>
           <tr>
-            <th scope="col" class="px-4 py-3.5">ID</th>
-            <th scope="col" class="px-4 py-3.5">Anggota</th>
-            <th scope="col" class="px-4 py-3.5">Buku &amp; Stok</th>
-            <th scope="col" class="px-4 py-3.5">Tgl Pinjam</th>
-            <th scope="col" class="px-4 py-3.5">Jatuh Tempo</th>
-            <th scope="col" class="px-4 py-3.5">Tgl Kembali</th>
-            <th scope="col" class="px-4 py-3.5">Status</th>
-            <th scope="col" class="px-4 py-3.5">Denda / Estimasi</th>
-            <th scope="col" class="px-4 py-3.5 text-right">Aksi Petugas</th>
+            <th scope="col">ID</th>
+            <th scope="col">Anggota</th>
+            <th scope="col">Koleksi</th>
+            <th scope="col">Pinjam &amp; jatuh tempo</th>
+            <th scope="col">Dikembalikan</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-right">Denda</th>
+            <th scope="col" class="text-right">Tindakan</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[var(--line)] bg-white">
+        <tbody>
           {% if transactions %}
             {% for trx in transactions %}
-            <tr class="circulation-row transition hover:bg-black/[0.015]">
-              <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[var(--muted)]">
+            <tr class="circulation-row">
+              <td class="font-mono-tabular whitespace-nowrap text-xs text-[var(--sp-muted)]">
                 #{{ trx.id }}
               </td>
 
-              <td class="px-4 py-3.5">
-                <p class="font-semibold text-[var(--ink)]">{{ trx.user_name }}</p>
-                <p class="text-xs text-[var(--muted)]">{{ trx.user_email }}</p>
+              <td>
+                <p class="font-medium text-[var(--sp-ink)]">{{ trx.user_name }}</p>
+                <p class="text-xs text-[var(--sp-muted)]">{{ trx.user_email }}</p>
               </td>
 
-              <td class="px-4 py-3.5">
-                <p class="font-semibold text-[var(--ink)]">{{ trx.book_title }}</p>
-                <p class="text-xs text-[var(--muted)]">
-                  {{ trx.book_author }} •
-                  <span class="font-medium {% if trx.book_stock > 0 %}text-emerald-700{% else %}text-rose-600{% endif %}">
-                    Stok: {{ trx.book_stock }}
-                  </span>
+              <td>
+                <p class="font-medium text-[var(--sp-ink)]">{{ trx.book_title }}</p>
+                <p class="text-xs text-[var(--sp-secondary)]">
+                  {{ trx.book_author }} · <span class="font-mono-tabular">stok {{ trx.book_stock }}</span>
                 </p>
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3.5 text-xs text-[var(--ink)]">
-                {{ trx.borrowed_at }}
-              </td>
-
-              <td class="whitespace-nowrap px-4 py-3.5 text-xs">
-                <span class="{% if trx.status == 'dipinjam' and trx.overdue_days > 0 %}font-bold text-rose-600{% else %}text-[var(--ink)]{% endif %}">
-                  {{ trx.due_date }}
+              <td class="font-mono-tabular whitespace-nowrap text-xs">
+                <span class="block text-[var(--sp-ink)]">{{ trx.borrowed_at }}</span>
+                <span class="mt-0.5 block {% if trx.status == 'dipinjam' and trx.overdue_days > 0 %}font-medium text-[var(--sp-danger-ink)]{% else %}text-[var(--sp-muted)]{% endif %}">
+                  Tempo {{ trx.due_date }}
                 </span>
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3.5 text-xs text-[var(--muted)]">
-                {{ trx.returned_at if trx.returned_at else '—' }}
+              <td class="font-mono-tabular whitespace-nowrap text-xs text-[var(--sp-secondary)]">
+                {{ trx.returned_at if trx.returned_at else '-' }}
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3.5">
+              <td class="whitespace-nowrap">
                 {% if trx.status == 'menunggu' %}
-                  <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                    Menunggu
+                  <span class="sp-status text-xs text-[var(--sp-warning-ink)]">
+                    <span class="sp-dot sp-dot--warning" aria-hidden="true"></span>
+                    <span>Menunggu</span>
                   </span>
                 {% elif trx.status == 'dipinjam' %}
-                  <span class="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
-                    Dipinjam
+                  <span class="sp-status text-xs text-[var(--sp-ink)]">
+                    <span class="sp-dot sp-dot--accent" aria-hidden="true"></span>
+                    <span>Dipinjam</span>
                   </span>
                 {% elif trx.status == 'dikembalikan' %}
-                  <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                    Dikembalikan
+                  <span class="sp-status text-xs text-[var(--sp-positive-ink)]">
+                    <span class="sp-dot sp-dot--positive" aria-hidden="true"></span>
+                    <span>Dikembalikan</span>
                   </span>
                 {% else %}
-                  <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                    Ditolak
+                  <span class="sp-status text-xs text-[var(--sp-danger-ink)]">
+                    <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+                    <span>Ditolak</span>
                   </span>
                 {% endif %}
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3.5 text-xs">
+              <td class="whitespace-nowrap text-right text-xs">
                 {% if trx.estimated_fine > 0 %}
-                  <span class="font-bold text-rose-600">
+                  <span class="font-mono-tabular font-medium text-[var(--sp-danger-ink)]">
                     Rp {{ "{:,}".format(trx.estimated_fine).replace(",", ".") }}
                   </span>
-                  <span class="block text-[11px] text-rose-500">
-                    Terlambat {{ trx.overdue_days }} hari
+                  <span class="block text-xs text-[var(--sp-muted)]">
+                    +{{ trx.overdue_days }} hari
                   </span>
                 {% else %}
-                  <span class="text-[var(--muted)]">Rp 0</span>
+                  <span class="font-mono-tabular text-[var(--sp-muted)]">Rp 0</span>
                 {% endif %}
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3.5 text-right">
+              <td class="whitespace-nowrap text-right">
                 {% if trx.status == 'menunggu' %}
                   <div class="inline-flex items-center justify-end gap-1.5">
                     <form action="/sirkulasi/verifikasi/{{ trx.id }}" method="post" class="inline">
                       <input type="hidden" name="action" value="setujui">
-                      <button
-                        type="submit"
-                        class="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                      >
+                      <button type="submit" class="sp-btn-sm sp-btn-success">
                         Setujui
                       </button>
                     </form>
                     <form action="/sirkulasi/verifikasi/{{ trx.id }}" method="post" class="inline">
                       <input type="hidden" name="action" value="tolak">
-                      <button
-                        type="submit"
-                        class="rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                      >
+                      <button type="submit" class="sp-btn-sm sp-btn-danger">
                         Tolak
                       </button>
                     </form>
@@ -281,23 +272,25 @@
                     class="inline"
                     onsubmit="return confirm('Konfirmasi pengembalian buku \'{{ trx.book_title|e }}\' oleh {{ trx.user_name|e }}?{% if trx.estimated_fine > 0 %} Denda keterlambatan: Rp {{ '{:,}'.format(trx.estimated_fine).replace(',', '.') }}.{% endif %}');"
                   >
-                    <button
-                      type="submit"
-                      class="rounded-md bg-[var(--teal)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--teal-dark)]"
-                    >
+                    <button type="submit" class="sp-btn-sm sp-btn-primary">
                       Kembalikan
                     </button>
                   </form>
                 {% else %}
-                  <span class="text-xs text-[var(--muted)]">Selesai</span>
+                  <span class="text-xs text-[var(--sp-muted)]">Selesai</span>
                 {% endif %}
               </td>
             </tr>
             {% endfor %}
+            <tr id="circulation-no-match" class="hidden">
+              <td colspan="8" class="py-10 text-center text-sm text-[var(--sp-muted)]">
+                Tidak ada transaksi yang cocok dengan kata kunci pencarian
+              </td>
+            </tr>
           {% else %}
             <tr>
-              <td colspan="9" class="px-4 py-10 text-center text-sm text-[var(--muted)]">
-                Belum ada transaksi sirkulasi pada filter status ini.
+              <td colspan="8" class="py-12 text-center text-sm text-[var(--sp-muted)]">
+                Belum ada transaksi sirkulasi pada saringan status ini
               </td>
             </tr>
           {% endif %}
@@ -311,14 +304,20 @@
   (function () {
     const searchInput = document.getElementById("search-circulation");
     const rows = document.querySelectorAll("#circulation-table .circulation-row");
+    const noMatchRow = document.getElementById("circulation-no-match");
     if (!searchInput || !rows.length) return;
 
     searchInput.addEventListener("input", function () {
       const keyword = this.value.trim().toLowerCase();
+      let visibleCount = 0;
       rows.forEach((row) => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(keyword) ? "" : "none";
+        const match = row.textContent.toLowerCase().includes(keyword);
+        row.style.display = match ? "" : "none";
+        if (match) visibleCount += 1;
       });
+      if (noMatchRow) {
+        noMatchRow.classList.toggle("hidden", visibleCount > 0);
+      }
     });
   })();
 </script>
