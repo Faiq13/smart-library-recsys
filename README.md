@@ -12,11 +12,11 @@ smart-library-recsys/
 ├── services/
 │   └── recommender_engine.py       # Implementasi FR-04, dimiliki Lead Engineer
 ├── routers/
-│   ├── auth.py                     # Anggota 4, Rifa
-│   ├── books.py                    # Anggota 3, Dhia
-│   ├── circulation.py              # Anggota 2, Wildan
-│   ├── recommendations.py          # Lead Engineer, FR-04
-│   └── analytics.py                # Anggota 5, Azrur
+│   ├── auth.py                     # FR-01, Rifa
+│   ├── books.py                    # FR-02, Dhia
+│   ├── circulation.py              # FR-03, Azrur
+│   ├── recommendations.py          # FR-04, Faiq (Lead Engineer)
+│   └── analytics.py                # FR-05, Wildan
 ├── templates/
 │   ├── base.html                   # Layout dan sidebar
 │   └── recommendations.html        # UI simulasi FR-04

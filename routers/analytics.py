@@ -77,7 +77,7 @@ def _load_analytics_dataframes() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 @router.get("/status")
 def analytics_status():
-    return {"module": "analytics", "status": "active", "owner": "Wildan Kharisma Jati & Azrur"}
+    return {"module": "analytics", "status": "active", "owner": "Wildan Kharisma Jati"}
 
 
 @router.get("/laporan", response_class=HTMLResponse)

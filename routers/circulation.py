@@ -161,7 +161,7 @@ def _redirect_with_message(message: str, msg_type: str = "success") -> RedirectR
 
 @legacy_router.get("/status")
 def circulation_status():
-    return {"module": "circulation", "status": "active", "owner": "Wildan & Azrur"}
+    return {"module": "circulation", "status": "active", "owner": "Azrur"}
 
 
 @sirkulasi_router.get("", response_class=HTMLResponse, include_in_schema=False)
