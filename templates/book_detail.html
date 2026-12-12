@@ -95,9 +95,17 @@
 
         <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--sp-line)] pt-5">
           {% if book['stock'] > 0 %}
-          <a href="/sirkulasi" class="sp-btn sp-btn-primary">
-            Ajukan peminjaman
-          </a>
+          <button
+            type="button"
+            onclick="spBorrowBook(this, {{ book['id'] }})"
+            class="sp-btn sp-btn-primary"
+          >
+            Pinjam Buku
+          </button>
+          {% else %}
+          <button type="button" disabled class="sp-btn sp-btn-secondary opacity-50">
+            Stok Habis
+          </button>
           {% endif %}
           <a href="/katalog" class="sp-btn sp-btn-secondary">
             Kembali ke katalog

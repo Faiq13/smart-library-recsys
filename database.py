@@ -1,19 +1,30 @@
-"""Dual-mode SQLite & Turso (libSQL) connection and schema management for Smart Library RecSys."""
+"""Dual-mode SQLite & Turso (libSQL) connection and schema management for Smart Library RecSys.
+
+Optimized with persistent HTTPS Keep-Alive connections and a 45-second in-memory
+SELECT read cache with automatic invalidation on any write/DDL statement.
+"""
 
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import os
 from pathlib import Path
 import shutil
 import sqlite3
+import threading
+import time
 from typing import Any, Iterable, Iterator, Sequence
-import urllib.error
-import urllib.request
+import urllib.parse
 
 BASE_DIR = Path(__file__).resolve().parent
 _SOURCE_DATABASE_PATH = BASE_DIR / "library.db"
+
+TURSO_CACHE_TTL_SECONDS = 45.0
+_TURSO_READ_CACHE: dict[tuple[str, str, tuple[Any, ...]], tuple[float, dict[str, Any]]] = {}
+_CACHE_LOCK = threading.Lock()
+_THREAD_LOCAL = threading.local()
 
 
 def _load_dotenv(env_path: Path) -> None:
@@ -67,6 +78,37 @@ def is_turso_enabled() -> bool:
         return False
     url, token = _turso_credentials()
     return bool(url and token)
+
+
+def invalidate_turso_cache() -> None:
+    """Clear all cached Turso SELECT query results immediately."""
+    with _CACHE_LOCK:
+        _TURSO_READ_CACHE.clear()
+
+
+def _is_cacheable_select(sql: str) -> bool:
+    stripped = sql.lstrip()
+    if not stripped:
+        return False
+    upper = stripped.upper()
+    return upper.startswith("SELECT") or upper.startswith("WITH")
+
+
+def _is_write_or_ddl(sql: str) -> bool:
+    stripped = sql.lstrip()
+    if not stripped:
+        return False
+    first_word = stripped.split(None, 1)[0].upper()
+    return first_word in {
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "REPLACE",
+        "CREATE",
+        "ALTER",
+        "DROP",
+        "VACUUM",
+    }
 
 
 def _to_pipeline_url(raw_url: str) -> str:
@@ -182,6 +224,43 @@ def _split_sql_statements(script: str) -> list[str]:
     return statements
 
 
+def _get_persistent_http_conn(
+    scheme: str, host: str, port: int | None, timeout: float
+) -> http.client.HTTPConnection:
+    """Return a thread-local persistent HTTP(S) connection for TLS Keep-Alive reuse."""
+    pool: dict[tuple[str, str, int | None], http.client.HTTPConnection] = getattr(
+        _THREAD_LOCAL, "turso_conns", None
+    )
+    if pool is None:
+        pool = {}
+        _THREAD_LOCAL.turso_conns = pool
+
+    key = (scheme, host, port)
+    conn = pool.get(key)
+    if conn is None:
+        if scheme == "https":
+            conn = http.client.HTTPSConnection(host, port=port, timeout=timeout)
+        else:
+            conn = http.client.HTTPConnection(host, port=port, timeout=timeout)
+        pool[key] = conn
+    return conn
+
+
+def _reset_persistent_http_conn(scheme: str, host: str, port: int | None) -> None:
+    pool: dict[tuple[str, str, int | None], http.client.HTTPConnection] | None = getattr(
+        _THREAD_LOCAL, "turso_conns", None
+    )
+    if not pool:
+        return
+    key = (scheme, host, port)
+    conn = pool.pop(key, None)
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
 class TursoRow:
     """SQLite3.Row-compatible row supporting index, column name, and dict() conversion."""
 
@@ -264,11 +343,31 @@ class TursoCursor:
         self._pos = 0
 
     def execute(self, sql: str, parameters: Sequence[Any] | None = None) -> "TursoCursor":
+        params_tuple = tuple(parameters) if parameters else ()
+        cacheable = _is_cacheable_select(sql)
+        cache_key = (self._connection._pipeline_url, sql, params_tuple)
+
+        if cacheable:
+            now = time.monotonic()
+            with _CACHE_LOCK:
+                cached = _TURSO_READ_CACHE.get(cache_key)
+                if cached is not None and (now - cached[0]) < TURSO_CACHE_TTL_SECONDS:
+                    self._populate_from_result(cached[1])
+                    return self
+
         stmt: dict[str, Any] = {"sql": sql}
-        if parameters:
-            stmt["args"] = [_encode_turso_arg(p) for p in parameters]
+        if params_tuple:
+            stmt["args"] = [_encode_turso_arg(p) for p in params_tuple]
         results = self._connection._send_pipeline([{"type": "execute", "stmt": stmt}])
-        self._populate_from_result(results[0])
+        result = results[0]
+
+        if cacheable:
+            with _CACHE_LOCK:
+                _TURSO_READ_CACHE[cache_key] = (time.monotonic(), result)
+        elif _is_write_or_ddl(sql):
+            invalidate_turso_cache()
+
+        self._populate_from_result(result)
         return self
 
     def executemany(self, sql: str, seq_of_parameters: Iterable[Sequence[Any]]) -> "TursoCursor":
@@ -299,6 +398,9 @@ class TursoCursor:
                 total_affected += int(res.get("affected_row_count") or 0)
                 last_result = res
 
+        if _is_write_or_ddl(sql):
+            invalidate_turso_cache()
+
         self._populate_from_result(last_result)
         self.rowcount = total_affected
         return self
@@ -309,6 +411,8 @@ class TursoCursor:
             return self
         requests = [{"type": "execute", "stmt": {"sql": stmt}} for stmt in statements]
         results = self._connection._send_pipeline(requests)
+        if any(_is_write_or_ddl(stmt) for stmt in statements):
+            invalidate_turso_cache()
         if results:
             self._populate_from_result(results[-1])
         return self
@@ -342,35 +446,53 @@ class TursoCursor:
 
 
 class TursoConnection:
-    """SQLite3.Connection-compatible wrapper over Turso /v2/pipeline HTTPS API."""
+    """SQLite3.Connection-compatible wrapper over persistent Keep-Alive Turso /v2/pipeline API."""
 
     def __init__(self, database_url: str, auth_token: str, timeout: float = 30.0) -> None:
         self._pipeline_url = _to_pipeline_url(database_url)
+        parsed = urllib.parse.urlsplit(self._pipeline_url)
+        self._scheme = parsed.scheme or "https"
+        self._host = parsed.hostname or ""
+        self._port = parsed.port
+        self._path = parsed.path or "/v2/pipeline"
         self._auth_token = auth_token
         self._timeout = timeout
         self.row_factory: Any = TursoRow
 
+    def _post_json(self, body: bytes) -> tuple[int, str]:
+        headers = {
+            "Authorization": f"Bearer {self._auth_token}",
+            "Content-Type": "application/json",
+            "Connection": "keep-alive",
+        }
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            conn = _get_persistent_http_conn(self._scheme, self._host, self._port, self._timeout)
+            try:
+                conn.request("POST", self._path, body=body, headers=headers)
+                resp = conn.getresponse()
+                status = resp.status
+                raw_body = resp.read().decode("utf-8", errors="replace")
+                return status, raw_body
+            except (
+                http.client.HTTPException,
+                ConnectionError,
+                TimeoutError,
+                OSError,
+            ) as exc:
+                last_exc = exc
+                _reset_persistent_http_conn(self._scheme, self._host, self._port)
+                if attempt == 0:
+                    continue
+                raise sqlite3.OperationalError(f"Turso connection error: {exc}") from exc
+
+        raise sqlite3.OperationalError(f"Turso connection error: {last_exc}")
+
     def _send_pipeline(self, requests: list[dict[str, Any]]) -> list[dict[str, Any]]:
         payload = json.dumps({"requests": [*requests, {"type": "close"}]}).encode("utf-8")
-        req = urllib.request.Request(
-            self._pipeline_url,
-            data=payload,
-            headers={
-                "Authorization": f"Bearer {self._auth_token}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
-                raw_body = resp.read().decode("utf-8")
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            raise sqlite3.OperationalError(
-                f"Turso HTTP {exc.code}: {detail}"
-            ) from exc
-        except urllib.error.URLError as exc:
-            raise sqlite3.OperationalError(f"Turso connection error: {exc.reason}") from exc
+        status, raw_body = self._post_json(payload)
+        if status >= 400:
+            raise sqlite3.OperationalError(f"Turso HTTP {status}: {raw_body}")
 
         data = json.loads(raw_body)
         exec_results: list[dict[str, Any]] = []
@@ -406,7 +528,6 @@ class TursoConnection:
         return self.cursor().executescript(sql_script)
 
     def commit(self) -> None:
-        # Turso HTTP /v2/pipeline auto-commits each pipeline request.
         return None
 
     def rollback(self) -> None:

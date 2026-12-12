@@ -198,10 +198,28 @@
           </div>
         </div>
 
-        <!-- Kelompok Tombol Aksi CRUD -->
+        <!-- Kelompok Tombol Aksi CRUD & Pinjam Instan -->
         <div class="mt-4 space-y-2">
+          {% if book['stock'] > 0 %}
+          <button
+            type="button"
+            onclick="spBorrowBook(this, {{ book['id'] }})"
+            class="sp-btn-sm sp-btn-primary w-full"
+          >
+            Pinjam Buku
+          </button>
+          {% else %}
+          <button
+            type="button"
+            disabled
+            class="sp-btn-sm sp-btn-secondary w-full opacity-50"
+          >
+            Stok Habis
+          </button>
+          {% endif %}
+
           <div class="flex items-center gap-2">
-            <a href="/katalog/{{ book['id'] }}" class="sp-btn-sm sp-btn-primary flex-1">
+            <a href="/katalog/{{ book['id'] }}" class="sp-btn-sm sp-btn-secondary flex-1">
               Detail buku
             </a>
 

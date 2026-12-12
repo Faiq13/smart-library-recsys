@@ -1,45 +1,95 @@
-"""Hybrid recommendation engine for FR-04.
-
-The engine is intentionally stateless. It loads small SQLite tables into pandas,
-then builds one TF-IDF matrix per request. This keeps local development simple
-and avoids stale in-memory data after seed updates.
-"""
+"""Hybrid recommendation engine for FR-04 with fingerprint-based TF-IDF matrix caching."""
 
 from __future__ import annotations
 
+import os
+import threading
 from typing import Any
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+import database
 from database import get_connection
+
+_CACHE_LOCK = threading.Lock()
+_MODEL_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
+
+
+def _db_cache_scope() -> tuple[str, str]:
+    if database.is_turso_enabled():
+        return ("turso", os.environ.get("TURSO_DATABASE_URL", "").strip())
+    return ("sqlite", str(database.DATABASE_PATH))
+
+
+def clear_recommender_cache() -> None:
+    """Clear cached TF-IDF matrices (useful for manual resets)."""
+    with _CACHE_LOCK:
+        _MODEL_CACHE.clear()
 
 
 class RecommenderEngine:
     """Content and borrowing-history recommender for library books."""
 
-    def _load_books(self) -> pd.DataFrame:
+    def _get_fingerprint(self, connection: Any) -> tuple[int, int, int, int]:
+        row = connection.execute(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM books) AS total_books,
+                (SELECT COALESCE(MAX(id), 0) FROM books) AS max_book_id,
+                (SELECT COUNT(*) FROM borrowings) AS total_borrowings,
+                (SELECT COALESCE(MAX(id), 0) FROM borrowings) AS max_borrowing_id
+            """
+        ).fetchone()
+        if row is None:
+            return (0, 0, 0, 0)
+        return (
+            int(row["total_books"] or 0),
+            int(row["max_book_id"] or 0),
+            int(row["total_borrowings"] or 0),
+            int(row["max_borrowing_id"] or 0),
+        )
+
+    def _load_books_and_matrix(self) -> tuple[pd.DataFrame, Any, pd.DataFrame]:
+        scope = _db_cache_scope()
         with get_connection() as connection:
+            fingerprint = self._get_fingerprint(connection)
+            with _CACHE_LOCK:
+                entry = _MODEL_CACHE.get(scope)
+                if entry is not None and entry["fingerprint"] == fingerprint:
+                    return entry["books"], entry["matrix"], entry["popularity"]
+
             frame = pd.read_sql_query(
                 "SELECT id, title, author, category, synopsis, cover_url, stock FROM books ORDER BY id",
                 connection,
             )
-        if frame.empty:
-            return frame
-        frame["features"] = (
-            frame["category"].fillna("")
-            + " "
-            + frame["title"].fillna("")
-            + " "
-            + frame["synopsis"].fillna("")
-        )
-        return frame
+            popularity = pd.read_sql_query(
+                "SELECT book_id, COUNT(*) AS borrow_count FROM borrowings WHERE status IN ('dipinjam', 'dikembalikan') GROUP BY book_id",
+                connection,
+            )
 
-    def _content_matrix(self, books: pd.DataFrame):
-        vectorizer = TfidfVectorizer(lowercase=True, ngram_range=(1, 2), max_features=5000)
-        matrix = vectorizer.fit_transform(books["features"])
-        return matrix
+        if frame.empty:
+            matrix = None
+        else:
+            frame["features"] = (
+                frame["category"].fillna("")
+                + " "
+                + frame["title"].fillna("")
+                + " "
+                + frame["synopsis"].fillna("")
+            )
+            vectorizer = TfidfVectorizer(lowercase=True, ngram_range=(1, 2), max_features=5000)
+            matrix = vectorizer.fit_transform(frame["features"])
+
+        with _CACHE_LOCK:
+            _MODEL_CACHE[scope] = {
+                "fingerprint": fingerprint,
+                "books": frame,
+                "matrix": matrix,
+                "popularity": popularity,
+            }
+        return frame, matrix, popularity
 
     @staticmethod
     def _book_payload(row: pd.Series, score: float, reason: str) -> dict[str, Any]:
@@ -58,14 +108,13 @@ class RecommenderEngine:
 
     def similar_books(self, book_id: int, limit: int = 5) -> dict[str, Any]:
         """Return books close to one selected book by TF-IDF cosine similarity."""
-        books = self._load_books()
-        if books.empty:
+        books, matrix, _ = self._load_books_and_matrix()
+        if books.empty or matrix is None:
             raise ValueError("Belum ada data buku")
         matches = books.index[books["id"] == book_id].tolist()
         if not matches:
             raise ValueError(f"Buku dengan id {book_id} tidak ditemukan")
 
-        matrix = self._content_matrix(books)
         selected_index = matches[0]
         scores = cosine_similarity(matrix[selected_index], matrix).ravel()
         ranked = books.assign(_score=scores).drop(index=selected_index)
@@ -92,8 +141,8 @@ class RecommenderEngine:
 
     def user_recommendations(self, user_id: int, limit: int = 5) -> dict[str, Any]:
         """Recommend unseen books from a user's history, with popularity fallback."""
-        books = self._load_books()
-        if books.empty:
+        books, matrix, popularity = self._load_books_and_matrix()
+        if books.empty or matrix is None:
             raise ValueError("Belum ada data buku")
         with get_connection() as connection:
             history = pd.read_sql_query(
@@ -102,10 +151,6 @@ class RecommenderEngine:
                 params=(user_id,),
             )
             user = connection.execute("SELECT id, name, role FROM users WHERE id = ?", (user_id,)).fetchone()
-            popularity = pd.read_sql_query(
-                "SELECT book_id, COUNT(*) AS borrow_count FROM borrowings WHERE status IN ('dipinjam', 'dikembalikan') GROUP BY book_id",
-                connection,
-            )
         if user is None:
             raise ValueError(f"User dengan id {user_id} tidak ditemukan")
 
@@ -131,7 +176,6 @@ class RecommenderEngine:
             ]
             mode = "popular-fallback"
         else:
-            matrix = self._content_matrix(books)
             history_indices = books.index[books["id"].isin(seen_ids)].tolist()
             candidate_indices = candidates.index.tolist()
             profile = matrix[history_indices].mean(axis=0)

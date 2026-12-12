@@ -404,3 +404,113 @@ def test_turso_row_and_pytest_fallback(isolated_db: Path):
     assert dict(row) == {"id": 42, "title": "Clean Code"}
     assert row.values() == (42, "Clean Code")
 
+
+# =====================================================================
+# 5. Clean Login, Public Landing, RBAC Isolation & Instant AJAX Borrow
+# =====================================================================
+
+
+def test_login_hides_demo_credentials_and_guest_gets_public_landing(isolated_db: Path):
+    client = TestClient(app)
+
+    login_res = client.get("/auth/login")
+    assert login_res.status_code == 200
+    assert "Akun demo siap uji" not in login_res.text
+    assert "alya@example.com" not in login_res.text
+    assert "rifa@example.com" not in login_res.text
+    assert "faiq@example.com" not in login_res.text
+    assert "123456" not in login_res.text
+
+    landing_res = client.get("/")
+    assert landing_res.status_code == 200
+    assert 'id="app-sidebar"' not in landing_res.text
+    assert 'href="/auth/login"' in landing_res.text
+    assert 'href="/auth/register"' in landing_res.text
+    assert 'href="/katalog"' in landing_res.text
+
+
+def test_rbac_anggota_isolation_and_analytics_redirect(isolated_db: Path):
+    client = TestClient(app)
+
+    login_res = client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 303
+    assert login_res.cookies.get("user_role") == "anggota"
+
+    # 1. Anggota dilarang mengakses /analytics/laporan -> 303 ke /?error=...
+    analytics_res = client.get("/analytics/laporan", follow_redirects=False)
+    assert analytics_res.status_code == 303
+    assert analytics_res.headers["location"].startswith("/?error=")
+
+    # 2. Sidebar anggota menyembunyikan /analytics/laporan & /auth/anggota, label menjadi Riwayat pinjaman saya
+    home_res = client.get("/")
+    assert home_res.status_code == 200
+    assert 'id="app-sidebar"' in home_res.text
+    assert "Riwayat pinjaman saya" in home_res.text
+    assert 'href="/analytics/laporan"' not in home_res.text
+    assert 'href="/auth/anggota"' not in home_res.text
+
+    # 3. /sirkulasi versi anggota hanya menampilkan riwayat pribadi tanpa transaksi anggota lain
+    sirkulasi_res = client.get("/sirkulasi")
+    assert sirkulasi_res.status_code == 200
+    assert "Riwayat Pinjaman Saya" in sirkulasi_res.text
+    assert 'id="staff-borrow-form"' not in sirkulasi_res.text
+    assert "bagas@example.com" not in sirkulasi_res.text
+    assert "citra@example.com" not in sirkulasi_res.text
+
+    # 4. Anggota dilarang meminjam atas nama user_id lain -> HTTP 403
+    forged_res = client.post(
+        "/sirkulasi/pinjam",
+        data={"user_id": 2, "book_id": 1},
+        headers={"Accept": "application/json"},
+        follow_redirects=False,
+    )
+    assert forged_res.status_code == 403
+    assert forged_res.json()["ok"] is False
+
+
+def test_instant_ajax_borrow_returns_json_without_redirect(isolated_db: Path):
+    client = TestClient(app)
+
+    # Login sebagai anggota (Alya, user_id=1)
+    login_res = client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 303
+
+    # Cari buku dengan stock > 0 yang belum aktif dipinjam/menunggu oleh user 1
+    with database.get_connection() as conn:
+        book_row = conn.execute(
+            """
+            SELECT id FROM books
+            WHERE stock > 0
+              AND id NOT IN (
+                  SELECT book_id FROM borrowings
+                  WHERE user_id = 1 AND status IN ('menunggu', 'dipinjam')
+              )
+            ORDER BY id DESC
+            LIMIT 1
+            """
+        ).fetchone()
+    assert book_row is not None
+    target_book_id = book_row["id"]
+
+    res = client.post(
+        "/sirkulasi/pinjam",
+        data={"book_id": target_book_id},
+        headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"},
+        follow_redirects=False,
+    )
+    assert res.status_code == 200
+    payload = res.json()
+    assert payload["ok"] is True
+    assert payload["status"] == "menunggu"
+    assert payload["book_id"] == target_book_id
+    assert payload["borrowing_id"] is not None
+
+

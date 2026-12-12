@@ -233,9 +233,14 @@ function renderResults(payload) {
           </p>
         </div>
 
-        <div class="mt-4 flex items-center justify-between border-t border-[var(--sp-line)] pt-3">
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sp-line)] pt-3">
           <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">ID #${escapeHtml(item.book_id)}</span>
-          ${detailLink}
+          <div class="flex items-center gap-2">
+            ${item.stock > 0
+              ? `<button type="button" onclick="spBorrowBook(this, ${Number(item.book_id)})" class="sp-btn-sm sp-btn-primary">Pinjam Buku</button>`
+              : `<button type="button" disabled class="sp-btn-sm sp-btn-secondary opacity-50">Stok Habis</button>`}
+            ${detailLink}
+          </div>
         </div>
       </article>
     `;

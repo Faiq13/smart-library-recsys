@@ -38,6 +38,7 @@ def _load_home_snapshot() -> dict:
     }
     featured_book = None
     specimen_matches = []
+    preview_books = []
 
     try:
         with get_connection() as conn:
@@ -71,18 +72,19 @@ def _load_home_snapshot() -> dict:
                 stats["active_loans"] = int(loan_agg["active_loans"] or 0)
                 stats["pending_loans"] = int(loan_agg["pending_loans"] or 0)
 
-            top_row = conn.execute(
+            top_rows = conn.execute(
                 """
                 SELECT b.id, b.title, b.author, b.category, b.cover_url, b.stock, b.total_stock, COUNT(br.id) AS loan_count
                 FROM books b
                 LEFT JOIN borrowings br ON br.book_id = b.id
                 GROUP BY b.id
                 ORDER BY loan_count DESC, b.id ASC
-                LIMIT 1
+                LIMIT 5
                 """
-            ).fetchone()
-            if top_row:
-                featured_book = dict(top_row)
+            ).fetchall()
+            if top_rows:
+                featured_book = dict(top_rows[0])
+                preview_books = [dict(r) for r in top_rows[1:5]]
 
         if featured_book:
             rec_payload = RecommenderEngine().similar_books(book_id=int(featured_book["id"]), limit=3)
@@ -94,16 +96,33 @@ def _load_home_snapshot() -> dict:
         "home_stats": stats,
         "featured_book": featured_book,
         "specimen_matches": specimen_matches,
+        "preview_books": preview_books,
     }
 
 
 @app.get("/", include_in_schema=False)
 def home(request: Request):
+    session_role = request.cookies.get("user_role")
+    session_user_id = request.cookies.get("user_id")
+    is_authenticated = bool(session_role and session_user_id)
+    snapshot = _load_home_snapshot()
+
+    if not is_authenticated:
+        return templates.TemplateResponse(
+            request=request,
+            name="landing.html",
+            context={
+                "page_title": "SmartPustaka · Perpustakaan Pintar Berbasis TF-IDF",
+                **snapshot,
+            },
+        )
+
     context = {
         "active_page": "home",
         "page_title": "SmartPustaka · Ruang Kerja Perpustakaan Kampus",
         "content_only": False,
-        **_load_home_snapshot(),
+        "error": request.query_params.get("error"),
+        **snapshot,
     }
     return templates.TemplateResponse(
         request=request,

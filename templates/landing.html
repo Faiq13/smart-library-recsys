@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title|default('SmartPustaka · Perpustakaan Pintar Berbasis TF-IDF') }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=glass1">
+  <script>
+    window.spBuildMonogramSvg = function (title, category) {
+      const cleanTitle = String(title || 'SP').trim();
+      const words = cleanTitle.split(/\s+/).filter(Boolean);
+      const initials = words.length >= 2
+        ? (words[0][0] + words[1][0]).toUpperCase()
+        : cleanTitle.slice(0, 2).toUpperCase();
+      const safeInit = initials.replace(/[^A-Z0-9]/g, '') || 'SP';
+      const safeCat = String(category || 'KOLEKSI').slice(0, 18).replace(/[&<>'"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">`
+        + `<rect width="200" height="300" fill="#f1ece3"/>`
+        + `<rect x="0" y="0" width="12" height="300" fill="#006b54"/>`
+        + `<rect x="24" y="20" width="156" height="260" rx="6" fill="none" stroke="#006b54" stroke-opacity="0.24" stroke-width="1.5"/>`
+        + `<text x="102" y="54" text-anchor="middle" font-family="monospace" font-size="11" fill="#5e554a" letter-spacing="2">INDX·SP</text>`
+        + `<line x1="76" y1="68" x2="128" y2="68" stroke="#006b54" stroke-width="1.5"/>`
+        + `<text x="102" y="168" text-anchor="middle" font-family="Georgia,serif" font-size="64" fill="#1f1b16">${safeInit}</text>`
+        + `<text x="102" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#005240">${safeCat}</text>`
+        + `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    window.spCoverFallback = function (img) {
+      if (!img) return;
+      img.onerror = null;
+      img.src = window.spBuildMonogramSvg(img.dataset.title || img.alt, img.dataset.category || '');
+    };
+  </script>
+</head>
+<body class="min-h-screen antialiased">
+  <a href="#landing-main" class="skip-link">Loncat ke konten utama</a>
+
+  <!-- Header Publik Bersih (Tanpa Sidebar Administrasi) -->
+  <header class="sp-topbar sticky top-0 z-30">
+    <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-6 py-3 lg:px-8">
+      <a href="/" class="flex items-center gap-2.5 text-[var(--sp-ink)] no-underline">
+        <span class="sp-brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+          </svg>
+        </span>
+        <div>
+          <span class="block text-base font-medium leading-none text-[var(--sp-ink)]">SmartPustaka</span>
+          <span class="font-mono-tabular mt-1 block text-[11px] text-[var(--sp-muted)]">INDX·SP · Perpustakaan Kampus</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi publik" class="flex items-center gap-2 sm:gap-3">
+        <a href="/katalog" class="sp-btn-sm sp-btn-secondary hidden sm:inline-flex">
+          Jelajahi Katalog
+        </a>
+        <a href="/auth/login" class="sp-btn-sm sp-btn-secondary">
+          Masuk
+        </a>
+        <a href="/auth/register" class="sp-btn-sm sp-btn-primary">
+          Daftar Anggota
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="landing-main" class="mx-auto max-w-[1320px] space-y-12 px-6 py-10 lg:px-8 lg:py-14">
+    {% set hs = home_stats if home_stats is defined else {'total_books': 0, 'available_stock': 0, 'total_stock': 0, 'active_loans': 0, 'pending_loans': 0, 'total_transactions': 0, 'categories_count': 0} %}
+
+    <!-- Hero Editorial + Spesimen TF-IDF Langsung -->
+    <section aria-labelledby="landing-hero-title" class="sp-panel p-6 sm:p-10 lg:p-12">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6">
+          <span class="sp-call-no">Perpustakaan kampus · Rekomendasi TF-IDF</span>
+          <h1 id="landing-hero-title" class="font-display-serif mt-4 text-4xl text-[var(--sp-ink)] sm:text-5xl">
+            Temukan buku rujukan terbaik dengan pemetaan kemiripan konten
+          </h1>
+          <p class="mt-4 max-w-xl text-base leading-relaxed text-[var(--sp-secondary)]">
+            SmartPustaka memadukan katalog literatur terkurasi, sirkulasi peminjaman transparan, dan mesin rekomendasi berbasis vektor TF-IDF &amp; Cosine Similarity untuk membantu mahasiswa menemukan referensi yang relevan lebih cepat.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="/auth/register" class="sp-btn sp-btn-primary">
+              Daftar Anggota
+            </a>
+            <a href="/katalog" class="sp-btn sp-btn-secondary">
+              Jelajahi Katalog
+            </a>
+            <a href="/auth/login" class="sp-btn sp-btn-outline">
+              Masuk Akun
+            </a>
+          </div>
+        </div>
+
+        <!-- Pratinjau Langsung Spesimen Rekomendasi TF-IDF -->
+        <div class="lg:col-span-6">
+          <div class="rounded-xl border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-5">
+            {% if featured_book is defined and featured_book %}
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sp-line)] pb-3">
+              <span class="sp-call-no">KAT·{{ "%03d"|format(featured_book.id) }} · {{ featured_book.category }}</span>
+              <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+                {{ featured_book.loan_count }}x dipinjam · stok {{ featured_book.stock }}/{{ featured_book.total_stock }}
+              </span>
+            </div>
+
+            <div class="sp-monograph-header mt-4 bg-[var(--sp-surface)]">
+              <div class="flex items-start gap-4">
+                <a href="/katalog/{{ featured_book.id }}" class="block w-16 shrink-0 overflow-hidden rounded-md border border-[var(--sp-line)] bg-[var(--sp-surface-raised)] shadow-sm">
+                  <img
+                    src="{{ featured_book.cover_url or 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23f1ece3%22/%3E%3Crect%20width%3D%2212%22%20height%3D%22300%22%20fill%3D%22%23006b54%22/%3E%3Ctext%20x%3D%22102%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2252%22%20fill%3D%22%231f1b16%22%3ESP%3C/text%3E%3C/svg%3E' }}"
+                    alt="Sampul {{ featured_book.title }}"
+                    loading="lazy"
+                    data-title="{{ featured_book.title }}"
+                    data-category="{{ featured_book.category }}"
+                    onerror="spCoverFallback(this)"
+                    class="aspect-[2/3] w-full object-cover"
+                  >
+                </a>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs text-[var(--sp-muted)]">Koleksi acuan terpopuler</p>
+                  <h2 class="mt-1 text-lg font-medium leading-snug text-[var(--sp-ink)]">
+                    <a href="/katalog/{{ featured_book.id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+                      {{ featured_book.title }}
+                    </a>
+                  </h2>
+                  <p class="mt-1 truncate text-sm text-[var(--sp-secondary)]">{{ featured_book.author }}</p>
+                </div>
+              </div>
+            </div>
+
+            {% if specimen_matches is defined and specimen_matches %}
+            <div class="mt-4 space-y-2">
+              <div class="flex items-center justify-between text-xs text-[var(--sp-muted)]">
+                <span>Rujukan terdekat (TF-IDF cosine)</span>
+                <span class="font-mono-tabular">Skor kemiripan</span>
+              </div>
+              {% for match in specimen_matches %}
+              <a href="/katalog/{{ match.book_id }}" class="flex items-center justify-between gap-3 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface)] px-3 py-2.5 no-underline hover:border-[var(--sp-line-strong)]">
+                <div class="w-9 shrink-0 overflow-hidden rounded border border-[var(--sp-line)] bg-[var(--sp-surface-raised)]">
+                  <img
+                    src="{{ match.cover_url or 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23f1ece3%22/%3E%3Crect%20width%3D%2212%22%20height%3D%22300%22%20fill%3D%22%23006b54%22/%3E%3Ctext%20x%3D%22102%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2252%22%20fill%3D%22%231f1b16%22%3ESP%3C/text%3E%3C/svg%3E' }}"
+                    alt="Sampul {{ match.title }}"
+                    loading="lazy"
+                    data-title="{{ match.title }}"
+                    data-category="{{ match.category }}"
+                    onerror="spCoverFallback(this)"
+                    class="aspect-[2/3] w-full object-cover"
+                  >
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-[var(--sp-ink)]">{{ match.title }}</p>
+                  <p class="truncate text-xs text-[var(--sp-muted)]">{{ match.author }} · {{ match.category }}</p>
+                </div>
+                <div class="w-24 shrink-0 text-right">
+                  <span class="font-mono-tabular text-xs font-medium text-[var(--sp-accent-ink)]">{{ "%.1f"|format(match.score_percent|float) }}%</span>
+                  <div class="score-bar mt-1" aria-hidden="true">
+                    <span style="width: {{ [match.score_percent, 100]|min }}%"></span>
+                  </div>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistik Koleksi Real-Time -->
+    <section aria-label="Statistik perpustakaan" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div class="sp-card p-5">
+        <p class="text-xs text-[var(--sp-secondary)]">Koleksi terdaftar</p>
+        <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.total_books }}</p>
+        <p class="mt-2 text-xs text-[var(--sp-muted)]">Judul buku nyata bersampul</p>
+      </div>
+      <div class="sp-card p-5">
+        <p class="text-xs text-[var(--sp-secondary)]">Disiplin ilmu</p>
+        <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.categories_count }}</p>
+        <p class="mt-2 text-xs text-[var(--sp-muted)]">Kategori akademik &amp; sastra</p>
+      </div>
+      <div class="sp-card p-5">
+        <p class="text-xs text-[var(--sp-secondary)]">Eksemplar siap pinjam</p>
+        <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.available_stock }}</p>
+        <p class="mt-2 text-xs text-[var(--sp-muted)]">Dari {{ hs.total_stock }} total salinan</p>
+      </div>
+      <div class="sp-card p-5">
+        <p class="text-xs text-[var(--sp-secondary)]">Aktivitas sirkulasi</p>
+        <p class="font-mono-tabular mt-2 text-3xl font-medium leading-none text-[var(--sp-ink)]">{{ hs.total_transactions }}</p>
+        <p class="mt-2 text-xs text-[var(--sp-muted)]">Riwayat peminjaman tercatat</p>
+      </div>
+    </section>
+
+    <!-- Keunggulan Sistem -->
+    <section aria-labelledby="features-heading" class="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <h2 id="features-heading" class="sr-only">Keunggulan SmartPustaka</h2>
+      <article class="sp-card p-6">
+        <span class="sp-call-tag">TF-IDF · Cosine</span>
+        <h3 class="mt-3 text-base font-medium text-[var(--sp-ink)]">Rekomendasi cerdas adaptif</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--sp-secondary)]">
+          Menghitung kedekatan topik berdasarkan kategori, judul, dan sinopsis. Otomatis beralih dari daftar populer ke profil riwayat bacaan begitu anggota mulai meminjam.
+        </p>
+      </article>
+      <article class="sp-card p-6">
+        <span class="sp-call-tag">FR·02 · Katalog</span>
+        <h3 class="mt-3 text-base font-medium text-[var(--sp-ink)]">Katalog kaya visual &amp; instan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--sp-secondary)]">
+          Telusuri ratusan judul lintas disiplin ilmu lengkap dengan sampul asli, ketersediaan stok real-time, dan pengajuan pinjam satu klik tanpa pindah halaman.
+        </p>
+      </article>
+      <article class="sp-card p-6">
+        <span class="sp-call-tag">FR·03 · Sirkulasi</span>
+        <h3 class="mt-3 text-base font-medium text-[var(--sp-ink)]">Sirkulasi &amp; jatuh tempo transparan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--sp-secondary)]">
+          Setiap pengajuan diverifikasi petugas sebelum stok dikurangi, lengkap dengan pelacakan riwayat pribadi anggota dan kalkulasi denda keterlambatan otomatis.
+        </p>
+      </article>
+    </section>
+
+    <!-- Pratinjau Buku Unggulan -->
+    {% if preview_books is defined and preview_books %}
+    <section aria-labelledby="preview-books-heading" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--sp-line)] pb-4">
+        <div>
+          <span class="sp-call-no">Koleksi pilihan</span>
+          <h2 id="preview-books-heading" class="mt-2 text-2xl font-medium text-[var(--sp-ink)]">Pratinjau buku unggulan</h2>
+        </div>
+        <a href="/katalog" class="sp-btn-sm sp-btn-secondary">Lihat semua {{ hs.total_books }} buku</a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {% for book in preview_books %}
+        <article class="sp-card sp-card-interactive flex flex-col justify-between p-4">
+          <div class="flex items-start gap-3.5">
+            <a href="/katalog/{{ book.id }}" class="block w-16 shrink-0 overflow-hidden rounded-md border border-[var(--sp-line)] bg-[var(--sp-surface-raised)] shadow-sm">
+              <img
+                src="{{ book.cover_url or 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23f1ece3%22/%3E%3Crect%20width%3D%2212%22%20height%3D%22300%22%20fill%3D%22%23006b54%22/%3E%3Ctext%20x%3D%22102%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2252%22%20fill%3D%22%231f1b16%22%3ESP%3C/text%3E%3C/svg%3E' }}"
+                alt="Sampul {{ book.title }}"
+                loading="lazy"
+                data-title="{{ book.title }}"
+                data-category="{{ book.category }}"
+                onerror="spCoverFallback(this)"
+                class="aspect-[2/3] w-full object-cover"
+              >
+            </a>
+            <div class="min-w-0 flex-1">
+              <span class="sp-call-tag">{{ book.category }}</span>
+              <h3 class="mt-2 line-clamp-2 text-sm font-medium leading-snug text-[var(--sp-ink)]">
+                <a href="/katalog/{{ book.id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+                  {{ book.title }}
+                </a>
+              </h3>
+              <p class="mt-1 truncate text-xs text-[var(--sp-secondary)]">{{ book.author }}</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between border-t border-[var(--sp-line)] pt-3 text-xs">
+            <span class="font-mono-tabular text-[var(--sp-muted)]">Stok {{ book.stock }}</span>
+            <a href="/katalog/{{ book.id }}" class="font-medium text-[var(--sp-accent-ink)] no-underline hover:underline">Detail</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="mt-12 border-t border-[var(--sp-line)] px-6 py-6 text-xs text-[var(--sp-muted)] lg:px-8">
+    <div class="mx-auto flex max-w-[1320px] flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <p class="text-[var(--sp-secondary)]">SmartPustaka · Sistem katalog, sirkulasi, dan rekomendasi perpustakaan kampus</p>
+      <p class="font-mono-tabular">FastAPI · Turso / SQLite · TF-IDF Cosine</p>
+    </div>
+  </footer>
+</body>
+</html>

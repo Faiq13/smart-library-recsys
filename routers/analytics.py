@@ -5,9 +5,10 @@ import io
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 import pandas as pd
+from urllib.parse import quote_plus
 
 from database import get_connection
 
@@ -83,6 +84,12 @@ def analytics_status():
 @router.get("/laporan", response_class=HTMLResponse)
 def analytics_dashboard(request: Request):
     """Menampilkan halaman Dashboard Analitik & Laporan Sirkulasi Perpustakaan (FR-05)."""
+    if request.cookies.get("user_role") == "anggota":
+        msg = quote_plus(
+            "Akses ditolak. Halaman Laporan & Analitik khusus untuk Petugas dan Pengelola."
+        )
+        return RedirectResponse(url=f"/?error={msg}", status_code=303)
+
     books_df, borrowings_df = _load_analytics_dataframes()
 
     # 1. Perhitungan Kartu KPI

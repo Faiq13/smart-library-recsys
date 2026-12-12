@@ -1,14 +1,16 @@
-"""Circulation module (FR-03: Peminjaman & Pengembalian Buku)."""
+"""Circulation module (FR-03: Peminjaman & Pengembalian Buku) with RBAC & instant AJAX borrow."""
 
 from datetime import date, timedelta
+import os
 from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
-from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+import database
 from database import get_connection
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,14 +23,25 @@ router = APIRouter(tags=["Circulation"])
 sirkulasi_router = APIRouter(prefix="/sirkulasi")
 legacy_router = APIRouter(prefix="/circulation")
 
+_VERIFIED_SCHEMA_TARGETS: set[str] = set()
+
+
+def _schema_target_key() -> str:
+    if database.is_turso_enabled():
+        return f"turso:{os.environ.get('TURSO_DATABASE_URL', '').strip()}"
+    return f"sqlite:{database.DATABASE_PATH}"
+
 
 def _ensure_circulation_schema() -> None:
     """
     Memastikan tabel borrowings mendukung status 'menunggu' dan 'ditolak',
     serta memiliki kolom due_date dan fine tanpa menghapus data seed yang ada.
-    Kolom due_date dibuat nullable dengan backfill otomatis agar seed_data.py
-    tetap kompatibel saat dijalankan ulang.
+    Di-cache per target database agar tidak memicu query tulis di setiap request.
     """
+    target_key = _schema_target_key()
+    if target_key in _VERIFIED_SCHEMA_TARGETS:
+        return
+
     with get_connection() as connection:
         row = connection.execute(
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='borrowings'"
@@ -102,14 +115,20 @@ def _ensure_circulation_schema() -> None:
             finally:
                 connection.execute("PRAGMA foreign_keys = ON")
 
-        # Backfill due_date jika ada baris baru dari seed_data.py yang belum memiliki due_date
-        connection.execute(
-            """
-            UPDATE borrowings
-            SET due_date = date(borrowed_at, '+7 days')
-            WHERE due_date IS NULL OR due_date = ''
-            """
-        )
+        # Backfill due_date hanya jika benar-benar ada baris yang NULL/kosong
+        missing_due = connection.execute(
+            "SELECT 1 FROM borrowings WHERE due_date IS NULL OR due_date = '' LIMIT 1"
+        ).fetchone()
+        if missing_due is not None:
+            connection.execute(
+                """
+                UPDATE borrowings
+                SET due_date = date(borrowed_at, '+7 days')
+                WHERE due_date IS NULL OR due_date = ''
+                """
+            )
+
+    _VERIFIED_SCHEMA_TARGETS.add(target_key)
 
 
 # Jalankan pengecekan skema saat router di-import oleh main.py
@@ -159,6 +178,12 @@ def _redirect_with_message(message: str, msg_type: str = "success") -> RedirectR
     )
 
 
+def _wants_json(request: Request) -> bool:
+    accept = (request.headers.get("accept") or "").lower()
+    xrw = (request.headers.get("x-requested-with") or "").lower()
+    return "application/json" in accept or xrw == "xmlhttprequest"
+
+
 @legacy_router.get("/status")
 def circulation_status():
     return {"module": "circulation", "status": "active", "owner": "Azrur"}
@@ -176,23 +201,33 @@ def circulation_page(
     valid_filters = {"semua", "menunggu", "dipinjam", "dikembalikan", "ditolak"}
     active_filter = status_filter if status_filter in valid_filters else "semua"
 
-    with get_connection() as connection:
-        users = connection.execute(
-            """
-            SELECT id, name, email, role
-            FROM users
-            ORDER BY CASE WHEN role = 'anggota' THEN 0 ELSE 1 END, name ASC
-            """
-        ).fetchall()
+    session_role = request.cookies.get("user_role")
+    session_user_id_raw = request.cookies.get("user_id")
+    session_user_name = request.cookies.get("user_nama") or "Anggota"
+    is_member_view = session_role == "anggota" and bool(session_user_id_raw)
+    member_uid = int(session_user_id_raw) if is_member_view and session_user_id_raw.isdigit() else None
 
-        available_books = connection.execute(
-            """
-            SELECT id, title, author, category, stock, total_stock
-            FROM books
-            WHERE stock > 0
-            ORDER BY title ASC
-            """
-        ).fetchall()
+    with get_connection() as connection:
+        if is_member_view and member_uid is not None:
+            users = []
+            available_books = []
+        else:
+            users = connection.execute(
+                """
+                SELECT id, name, email, role
+                FROM users
+                ORDER BY CASE WHEN role = 'anggota' THEN 0 ELSE 1 END, name ASC
+                """
+            ).fetchall()
+
+            available_books = connection.execute(
+                """
+                SELECT id, title, author, category, stock, total_stock
+                FROM books
+                WHERE stock > 0
+                ORDER BY title ASC
+                """
+            ).fetchall()
 
         base_query = """
             SELECT
@@ -215,48 +250,58 @@ def circulation_page(
             INNER JOIN users u ON br.user_id = u.id
             INNER JOIN books b ON br.book_id = b.id
         """
+
+        where_clauses: list[str] = []
+        query_params: list = []
+        if is_member_view and member_uid is not None:
+            where_clauses.append("br.user_id = ?")
+            query_params.append(member_uid)
         if active_filter != "semua":
-            raw_rows = connection.execute(
-                base_query
-                + """
-                WHERE br.status = ?
-                ORDER BY
-                    CASE br.status
-                        WHEN 'menunggu' THEN 1
-                        WHEN 'dipinjam' THEN 2
-                        WHEN 'dikembalikan' THEN 3
-                        ELSE 4
-                    END,
-                    br.id DESC
+            where_clauses.append("br.status = ?")
+            query_params.append(active_filter)
+
+        where_sql = f" WHERE {' AND '.join(where_clauses)} " if where_clauses else ""
+        order_sql = """
+            ORDER BY
+                CASE br.status
+                    WHEN 'menunggu' THEN 1
+                    WHEN 'dipinjam' THEN 2
+                    WHEN 'dikembalikan' THEN 3
+                    ELSE 4
+                END,
+                br.id DESC
+        """
+        raw_rows = connection.execute(
+            base_query + where_sql + order_sql,
+            tuple(query_params),
+        ).fetchall()
+
+        if is_member_view and member_uid is not None:
+            all_rows = connection.execute(
+                """
+                SELECT
+                    status,
+                    borrowed_at,
+                    COALESCE(due_date, date(borrowed_at, '+7 days')) AS due_date,
+                    returned_at,
+                    fine
+                FROM borrowings
+                WHERE user_id = ?
                 """,
-                (active_filter,),
+                (member_uid,),
             ).fetchall()
         else:
-            raw_rows = connection.execute(
-                base_query
-                + """
-                ORDER BY
-                    CASE br.status
-                        WHEN 'menunggu' THEN 1
-                        WHEN 'dipinjam' THEN 2
-                        WHEN 'dikembalikan' THEN 3
-                        ELSE 4
-                    END,
-                    br.id DESC
+            all_rows = connection.execute(
+                """
+                SELECT
+                    status,
+                    borrowed_at,
+                    COALESCE(due_date, date(borrowed_at, '+7 days')) AS due_date,
+                    returned_at,
+                    fine
+                FROM borrowings
                 """
             ).fetchall()
-
-        all_rows = connection.execute(
-            """
-            SELECT
-                status,
-                borrowed_at,
-                COALESCE(due_date, date(borrowed_at, '+7 days')) AS due_date,
-                returned_at,
-                fine
-            FROM borrowings
-            """
-        ).fetchall()
 
     stats = {
         "menunggu": 0,
@@ -300,8 +345,14 @@ def circulation_page(
         name="circulation.html",
         context={
             "active_page": "circulation",
-            "page_title": "Sirkulasi Peminjaman & Pengembalian — Smart Library",
+            "page_title": (
+                "Riwayat Pinjaman Saya — SmartPustaka"
+                if is_member_view
+                else "Sirkulasi Peminjaman & Pengembalian — SmartPustaka"
+            ),
             "content_only": False,
+            "is_member_view": is_member_view,
+            "current_user_name": session_user_name,
             "users": users,
             "available_books": available_books,
             "transactions": transactions,
@@ -317,11 +368,42 @@ def circulation_page(
 
 @sirkulasi_router.post("/pinjam", include_in_schema=False)
 def create_borrowing_request(
-    user_id: int = Form(...),
+    request: Request,
     book_id: int = Form(...),
+    user_id: Optional[int] = Form(None),
 ):
-    """Pengajuan peminjaman baru oleh anggota dengan status awal 'menunggu'."""
+    """Pengajuan peminjaman baru dengan isolasi RBAC dan dukungan JSON instan (AJAX)."""
     _ensure_circulation_schema()
+
+    wants_json = _wants_json(request)
+    session_role = request.cookies.get("user_role")
+    session_user_id_raw = request.cookies.get("user_id")
+    session_uid = int(session_user_id_raw) if session_user_id_raw and session_user_id_raw.isdigit() else None
+
+    # RBAC: anggota wajib terkunci pada user_id sendiri (403 jika mencoba meminjam atas nama orang lain)
+    if session_role == "anggota" and session_uid is not None:
+        if user_id is not None and int(user_id) != session_uid:
+            err_msg = "Akses ditolak: anggota hanya dapat mengajukan peminjaman atas nama akun sendiri."
+            if wants_json:
+                return JSONResponse({"ok": False, "message": err_msg}, status_code=403)
+            raise HTTPException(status_code=403, detail=err_msg)
+        effective_user_id = session_uid
+    elif user_id is not None:
+        effective_user_id = int(user_id)
+    elif session_uid is not None:
+        effective_user_id = session_uid
+    else:
+        if wants_json:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "login_required": True,
+                    "redirect": "/auth/login",
+                    "message": "Silakan masuk terlebih dahulu untuk meminjam buku.",
+                },
+                status_code=401,
+            )
+        return RedirectResponse(url="/auth/login", status_code=303)
 
     today = date.today()
     due_dt = today + timedelta(days=LOAN_DURATION_DAYS)
@@ -329,43 +411,65 @@ def create_borrowing_request(
     with get_connection() as connection:
         user = connection.execute(
             "SELECT id, name FROM users WHERE id = ?",
-            (user_id,),
+            (effective_user_id,),
         ).fetchone()
         if not user:
-            return _redirect_with_message("Anggota tidak ditemukan.", "error")
+            err_msg = "Anggota tidak ditemukan."
+            if wants_json:
+                return JSONResponse({"ok": False, "message": err_msg}, status_code=404)
+            return _redirect_with_message(err_msg, "error")
 
         book = connection.execute(
             "SELECT id, title, stock FROM books WHERE id = ?",
             (book_id,),
         ).fetchone()
         if not book:
-            return _redirect_with_message("Buku tidak ditemukan.", "error")
+            err_msg = "Buku tidak ditemukan."
+            if wants_json:
+                return JSONResponse({"ok": False, "message": err_msg}, status_code=404)
+            return _redirect_with_message(err_msg, "error")
 
         if book["stock"] <= 0:
-            return _redirect_with_message(
-                f"Stok buku '{book['title']}' habis (0 tersedia).",
-                "error",
-            )
+            err_msg = f"Stok buku '{book['title']}' habis (0 tersedia)."
+            if wants_json:
+                return JSONResponse({"ok": False, "message": err_msg}, status_code=400)
+            return _redirect_with_message(err_msg, "error")
 
         duplicate = connection.execute(
             """
             SELECT id FROM borrowings
             WHERE user_id = ? AND book_id = ? AND status IN ('menunggu', 'dipinjam')
             """,
-            (user_id, book_id),
+            (effective_user_id, book_id),
         ).fetchone()
         if duplicate:
-            return _redirect_with_message(
-                f"{user['name']} masih memiliki pengajuan atau pinjaman aktif untuk buku '{book['title']}'.",
-                "error",
-            )
+            err_msg = f"{user['name']} masih memiliki pengajuan atau pinjaman aktif untuk buku '{book['title']}'."
+            if wants_json:
+                return JSONResponse(
+                    {"ok": False, "already_requested": True, "message": err_msg},
+                    status_code=409,
+                )
+            return _redirect_with_message(err_msg, "error")
 
-        connection.execute(
+        cursor = connection.execute(
             """
             INSERT INTO borrowings (user_id, book_id, borrowed_at, due_date, returned_at, status, fine)
             VALUES (?, ?, ?, ?, NULL, 'menunggu', 0)
             """,
-            (user_id, book_id, today.isoformat(), due_dt.isoformat()),
+            (effective_user_id, book_id, today.isoformat(), due_dt.isoformat()),
+        )
+        borrowing_id = cursor.lastrowid
+
+    if wants_json:
+        return JSONResponse(
+            {
+                "ok": True,
+                "message": "Pengajuan pinjam berhasil dikirim, menunggu verifikasi petugas.",
+                "borrowing_id": borrowing_id,
+                "book_id": book_id,
+                "status": "menunggu",
+            },
+            status_code=200,
         )
 
     return _redirect_with_message(

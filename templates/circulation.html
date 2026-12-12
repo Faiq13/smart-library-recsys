@@ -5,16 +5,29 @@
   <!-- Header Halaman -->
   <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 lg:flex-row lg:items-end">
     <div class="max-w-2xl">
+      {% if is_member_view %}
+      <span class="sp-call-no">FR·03 · Riwayat pribadi anggota</span>
+      <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">Riwayat Pinjaman Saya</h1>
+      <p class="mt-2 text-sm text-[var(--sp-secondary)]">
+        Pantau status pengajuan pinjam, jadwal jatuh tempo, dan riwayat pengembalian buku milik <strong class="font-medium text-[var(--sp-ink)]">{{ current_user_name }}</strong>
+      </p>
+      {% else %}
       <span class="sp-call-no">FR·03 · Sirkulasi perpustakaan</span>
       <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">Peminjaman &amp; pengembalian buku</h1>
       <p class="mt-2 text-sm text-[var(--sp-secondary)]">
         Verifikasi pengajuan pinjam anggota, catat pengembalian eksemplar, dan hitung denda keterlambatan harian
       </p>
+      {% endif %}
     </div>
 
-    <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
-      Masa pinjam {{ loan_duration_days }} hari · Denda Rp {{ "{:,}".format(fine_per_day).replace(",", ".") }}/hari
-    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if is_member_view %}
+      <a href="/katalog" class="sp-btn-sm sp-btn-primary">Pinjam buku di katalog</a>
+      {% endif %}
+      <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+        Masa pinjam {{ loan_duration_days }} hari · Denda Rp {{ "{:,}".format(fine_per_day).replace(",", ".") }}/hari
+      </p>
+    </div>
   </header>
 
   <!-- Notifikasi Flash Message -->
@@ -31,8 +44,8 @@
   </div>
   {% endif %}
 
-  <!-- Kartu Ringkasan Status Sirkulasi (Numbers Only, Uniform Ink) -->
-  <section aria-label="Ringkasan sirkulasi" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <!-- Kartu Ringkasan Status (Pribadi untuk Anggota, Global untuk Petugas/Pengelola) -->
+  <section aria-label="{% if is_member_view %}Ringkasan pinjaman pribadi{% else %}Ringkasan sirkulasi{% endif %}" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div class="sp-card p-5">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs text-[var(--sp-secondary)]">Menunggu verifikasi</p>
@@ -41,13 +54,13 @@
         {% endif %}
       </div>
       <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.menunggu }}</p>
-      <p class="mt-2 text-xs text-[var(--sp-muted)]">Perlu persetujuan petugas</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{% if is_member_view %}Pengajuan Anda yang menunggu{% else %}Perlu persetujuan petugas{% endif %}</p>
     </div>
 
     <div class="sp-card p-5">
       <p class="text-xs text-[var(--sp-secondary)]">Sedang dipinjam</p>
       <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.dipinjam }}</p>
-      <p class="mt-2 text-xs text-[var(--sp-muted)]">Salinan aktif di anggota</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{% if is_member_view %}Buku yang sedang Anda baca{% else %}Salinan aktif di anggota{% endif %}</p>
     </div>
 
     <div class="sp-card p-5">
@@ -66,23 +79,24 @@
     <div class="sp-card p-5">
       <p class="text-xs text-[var(--sp-secondary)]">Telah dikembalikan</p>
       <p class="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[var(--sp-ink)]">{{ stats.dikembalikan }}</p>
-      <p class="mt-2 text-xs text-[var(--sp-muted)]">Transaksi selesai</p>
+      <p class="mt-2 text-xs text-[var(--sp-muted)]">{% if is_member_view %}Pinjaman selesai Anda{% else %}Transaksi selesai{% endif %}</p>
     </div>
   </section>
 
-  <!-- Form Pengajuan Peminjaman Buku -->
+  {% if not is_member_view %}
+  <!-- Form Pengajuan Peminjaman Buku (Khusus Petugas & Pengelola, dengan Searchable Book Picker) -->
   <section aria-labelledby="form-pinjam-title" class="sp-card p-6">
     <div class="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
       <div>
         <h2 id="form-pinjam-title" class="text-base font-medium text-[var(--sp-ink)]">Pengajuan peminjaman baru</h2>
-        <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Pengajuan masuk ke antrean menunggu sebelum stok dikurangi oleh petugas</p>
+        <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Cari buku berdasarkan judul atau penulis lalu catat pengajuan untuk anggota</p>
       </div>
       <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
         {{ available_books|length }} judul siap dipinjam
       </span>
     </div>
 
-    <form action="/sirkulasi/pinjam" method="post" class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+    <form action="/sirkulasi/pinjam" method="post" id="staff-borrow-form" class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
       <div class="lg:col-span-4">
         <label for="user_id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
           Anggota peminjam
@@ -97,21 +111,64 @@
         </select>
       </div>
 
-      <div class="lg:col-span-5">
-        <label for="book_id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-          Koleksi tersedia
+      <!-- Searchable Input Koleksi Tersedia (Judul & Penulis) -->
+      <div class="relative lg:col-span-5" id="book-picker-wrapper">
+        <label for="book-search-input" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+          Koleksi tersedia (cari judul atau penulis)
         </label>
-        <select id="book_id" name="book_id" required class="sp-select">
-          <option value="" disabled selected>Pilih buku</option>
+        <input type="hidden" id="book_id" name="book_id" required>
+        <div class="relative">
+          <input
+            type="search"
+            id="book-search-input"
+            autocomplete="off"
+            placeholder="Ketik judul atau nama penulis..."
+            class="sp-input pr-9"
+            aria-autocomplete="list"
+            aria-controls="book-picker-list"
+            aria-expanded="false"
+          >
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sp-muted)]" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+        </div>
+
+        <p id="book-picker-selected-hint" class="mt-1.5 hidden text-xs text-[var(--sp-accent-ink)]"></p>
+
+        <ul
+          id="book-picker-list"
+          role="listbox"
+          class="absolute z-30 mt-1.5 hidden max-h-64 w-full overflow-y-auto rounded-xl border border-[var(--sp-line-strong)] bg-white p-1.5 shadow-xl"
+        >
           {% for book in available_books %}
-          <option value="{{ book.id }}">
-            {{ book.title }} · {{ book.author }} ({{ book.stock }}/{{ book.total_stock }})
-          </option>
+          <li
+            role="option"
+            tabindex="-1"
+            data-id="{{ book.id }}"
+            data-title="{{ book.title }}"
+            data-author="{{ book.author }}"
+            data-stock="{{ book.stock }}"
+            data-total="{{ book.total_stock }}"
+            data-search="{{ (book.title ~ ' ' ~ book.author ~ ' ' ~ book.category)|lower }}"
+            class="book-picker-item flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition hover:bg-[var(--sp-accent-soft)]"
+          >
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-[var(--sp-ink)]">{{ book.title }}</p>
+              <p class="truncate text-[11px] text-[var(--sp-secondary)]">{{ book.author }} · {{ book.category }}</p>
+            </div>
+            <span class="sp-call-tag shrink-0">Stok {{ book.stock }}/{{ book.total_stock }}</span>
+          </li>
           {% endfor %}
-        </select>
+          <li id="book-picker-empty" class="hidden px-3 py-4 text-center text-xs text-[var(--sp-muted)]">
+            Tidak ada buku tersedia yang cocok dengan kata kunci tersebut
+          </li>
+        </ul>
       </div>
 
-      <div class="lg:col-span-3">
+      <div class="lg:col-span-3 lg:pt-6">
         <button
           type="submit"
           {% if not available_books %}disabled{% endif %}
@@ -122,13 +179,16 @@
       </div>
     </form>
   </section>
+  {% endif %}
 
   <!-- Daftar Transaksi Sirkulasi -->
   <section aria-labelledby="daftar-transaksi-title" class="sp-card overflow-hidden">
     <div class="border-b border-[var(--sp-line)] p-6">
       <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h2 id="daftar-transaksi-title" class="text-base font-medium text-[var(--sp-ink)]">Buku catatan sirkulasi</h2>
+          <h2 id="daftar-transaksi-title" class="text-base font-medium text-[var(--sp-ink)]">
+            {% if is_member_view %}Daftar pinjaman saya{% else %}Buku catatan sirkulasi{% endif %}
+          </h2>
           <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">
             <span class="font-mono-tabular font-medium text-[var(--sp-ink)]">{{ transactions|length }}</span> transaksi pada saringan saat ini
           </p>
@@ -155,11 +215,11 @@
           </div>
 
           <div class="sm:w-56">
-            <label for="search-circulation" class="sr-only">Cari anggota atau judul buku</label>
+            <label for="search-circulation" class="sr-only">Cari judul buku</label>
             <input
               type="search"
               id="search-circulation"
-              placeholder="Cari anggota atau judul"
+              placeholder="{% if is_member_view %}Cari judul buku{% else %}Cari anggota atau judul{% endif %}"
               class="sp-input !min-h-[36px] !py-1.5 text-xs"
             >
           </div>
@@ -172,13 +232,17 @@
         <thead>
           <tr>
             <th scope="col">ID</th>
+            {% if not is_member_view %}
             <th scope="col">Anggota</th>
+            {% endif %}
             <th scope="col">Koleksi</th>
             <th scope="col">Pinjam &amp; jatuh tempo</th>
             <th scope="col">Dikembalikan</th>
             <th scope="col">Status</th>
             <th scope="col" class="text-right">Denda</th>
+            {% if not is_member_view %}
             <th scope="col" class="text-right">Tindakan</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -189,13 +253,17 @@
                 #{{ trx.id }}
               </td>
 
+              {% if not is_member_view %}
               <td>
                 <p class="font-medium text-[var(--sp-ink)]">{{ trx.user_name }}</p>
                 <p class="text-xs text-[var(--sp-muted)]">{{ trx.user_email }}</p>
               </td>
+              {% endif %}
 
               <td>
-                <p class="font-medium text-[var(--sp-ink)]">{{ trx.book_title }}</p>
+                <p class="font-medium text-[var(--sp-ink)]">
+                  <a href="/katalog/{{ trx.book_id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">{{ trx.book_title }}</a>
+                </p>
                 <p class="text-xs text-[var(--sp-secondary)]">
                   {{ trx.book_author }} · <span class="font-mono-tabular">stok {{ trx.book_stock }}</span>
                 </p>
@@ -249,6 +317,7 @@
                 {% endif %}
               </td>
 
+              {% if not is_member_view %}
               <td class="whitespace-nowrap text-right">
                 {% if trx.status == 'menunggu' %}
                   <div class="inline-flex items-center justify-end gap-1.5">
@@ -280,17 +349,18 @@
                   <span class="text-xs text-[var(--sp-muted)]">Selesai</span>
                 {% endif %}
               </td>
+              {% endif %}
             </tr>
             {% endfor %}
             <tr id="circulation-no-match" class="hidden">
-              <td colspan="8" class="py-10 text-center text-sm text-[var(--sp-muted)]">
+              <td colspan="{% if is_member_view %}6{% else %}8{% endif %}" class="py-10 text-center text-sm text-[var(--sp-muted)]">
                 Tidak ada transaksi yang cocok dengan kata kunci pencarian
               </td>
             </tr>
           {% else %}
             <tr>
-              <td colspan="8" class="py-12 text-center text-sm text-[var(--sp-muted)]">
-                Belum ada transaksi sirkulasi pada saringan status ini
+              <td colspan="{% if is_member_view %}6{% else %}8{% endif %}" class="py-12 text-center text-sm text-[var(--sp-muted)]">
+                {% if is_member_view %}Anda belum memiliki riwayat peminjaman pada status ini.{% else %}Belum ada transaksi sirkulasi pada saringan status ini.{% endif %}
               </td>
             </tr>
           {% endif %}
@@ -302,23 +372,108 @@
 
 <script>
   (function () {
+    // 1. Filter tabel sirkulasi
     const searchInput = document.getElementById("search-circulation");
     const rows = document.querySelectorAll("#circulation-table .circulation-row");
     const noMatchRow = document.getElementById("circulation-no-match");
-    if (!searchInput || !rows.length) return;
-
-    searchInput.addEventListener("input", function () {
-      const keyword = this.value.trim().toLowerCase();
-      let visibleCount = 0;
-      rows.forEach((row) => {
-        const match = row.textContent.toLowerCase().includes(keyword);
-        row.style.display = match ? "" : "none";
-        if (match) visibleCount += 1;
+    if (searchInput && rows.length) {
+      searchInput.addEventListener("input", function () {
+        const keyword = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const match = row.textContent.toLowerCase().includes(keyword);
+          row.style.display = match ? "" : "none";
+          if (match) visibleCount += 1;
+        });
+        if (noMatchRow) {
+          noMatchRow.classList.toggle("hidden", visibleCount > 0);
+        }
       });
-      if (noMatchRow) {
-        noMatchRow.classList.toggle("hidden", visibleCount > 0);
+    }
+
+    // 2. Searchable Book Picker (Petugas / Pengelola)
+    const wrapper = document.getElementById("book-picker-wrapper");
+    const bookSearch = document.getElementById("book-search-input");
+    const bookIdHidden = document.getElementById("book_id");
+    const pickerList = document.getElementById("book-picker-list");
+    const pickerEmpty = document.getElementById("book-picker-empty");
+    const selectedHint = document.getElementById("book-picker-selected-hint");
+    const borrowForm = document.getElementById("staff-borrow-form");
+    if (!wrapper || !bookSearch || !bookIdHidden || !pickerList) return;
+
+    const items = Array.from(pickerList.querySelectorAll(".book-picker-item"));
+
+    function openList() {
+      pickerList.classList.remove("hidden");
+      bookSearch.setAttribute("aria-expanded", "true");
+    }
+
+    function closeList() {
+      pickerList.classList.add("hidden");
+      bookSearch.setAttribute("aria-expanded", "false");
+    }
+
+    function filterItems(query) {
+      const kw = query.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((item) => {
+        const hay = item.dataset.search || "";
+        const ok = !kw || hay.includes(kw);
+        item.classList.toggle("hidden", !ok);
+        if (ok) shown += 1;
+      });
+      if (pickerEmpty) {
+        pickerEmpty.classList.toggle("hidden", shown > 0);
+      }
+    }
+
+    bookSearch.addEventListener("focus", function () {
+      filterItems(this.value);
+      openList();
+    });
+
+    bookSearch.addEventListener("input", function () {
+      bookIdHidden.value = "";
+      if (selectedHint) selectedHint.classList.add("hidden");
+      filterItems(this.value);
+      openList();
+    });
+
+    items.forEach((item) => {
+      item.addEventListener("click", function () {
+        const id = this.dataset.id;
+        const title = this.dataset.title;
+        const author = this.dataset.author;
+        const stock = this.dataset.stock;
+        const total = this.dataset.total;
+        bookIdHidden.value = id;
+        bookSearch.value = `${title} · ${author} (${stock}/${total})`;
+        if (selectedHint) {
+          selectedHint.textContent = `Terpilih: ${title} oleh ${author} — stok tersedia ${stock}/${total}`;
+          selectedHint.classList.remove("hidden");
+        }
+        closeList();
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!wrapper.contains(event.target)) {
+        closeList();
       }
     });
+
+    if (borrowForm) {
+      borrowForm.addEventListener("submit", function (event) {
+        if (!bookIdHidden.value) {
+          event.preventDefault();
+          bookSearch.focus();
+          openList();
+          if (window.spShowToast) {
+            window.spShowToast("Pilih salah satu buku dari daftar hasil pencarian terlebih dahulu.", "error");
+          }
+        }
+      });
+    }
   })();
 </script>
 {% endblock %}

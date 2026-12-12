@@ -113,12 +113,13 @@
                 <path d="m8 21-4-4 4-4" />
                 <path d="M4 17h16" />
               </svg>
-              <span>Sirkulasi peminjaman</span>
+              <span>{% if session_role == 'anggota' %}Riwayat pinjaman saya{% else %}Sirkulasi peminjaman{% endif %}</span>
             </a>
           </div>
 
-          <p class="sp-nav-label mb-2 mt-6 px-3">Administrasi &amp; laporan</p>
+          <p class="sp-nav-label mb-2 mt-6 px-3">{% if session_role in ('petugas', 'pengelola') %}Administrasi &amp; laporan{% else %}Akun &amp; sesi{% endif %}</p>
           <div class="space-y-1">
+            {% if session_role in ('petugas', 'pengelola') %}
             <a class="module-link sp-nav-link" href="/analytics/laporan" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 3v18h18" />
@@ -127,7 +128,6 @@
               <span>Laporan &amp; analitik</span>
             </a>
 
-            {% if session_role in ('petugas', 'pengelola') %}
             <a class="module-link sp-nav-link" href="/auth/anggota" {% if is_anggota_page %}aria-current="page"{% endif %}>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -227,6 +227,12 @@
           {% if not content_only and active_page == 'home' %}
           {% set hs = home_stats if home_stats is defined else {'total_books': 0, 'available_stock': 0, 'total_stock': 0, 'active_loans': 0, 'pending_loans': 0, 'total_transactions': 0, 'categories_count': 0} %}
           <div class="space-y-8">
+            {% if error %}
+            <div role="alert" class="sp-alert flex items-center gap-3 border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+              <span class="sp-dot sp-dot--danger" aria-hidden="true"></span>
+              <span class="font-medium">{{ error }}</span>
+            </div>
+            {% endif %}
             <!-- Asymmetric Split Hero: Calm Editorial Copy + Real Catalog & TF-IDF Specimen -->
             <section aria-labelledby="home-title" class="sp-panel p-6 sm:p-8 lg:p-10">
               <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
@@ -391,6 +397,7 @@
                   <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Kelola sirkulasi</span>
                 </a>
 
+                {% if session_role in ('petugas', 'pengelola') %}
                 <a href="/analytics/laporan" class="flex flex-col justify-between gap-2 px-6 py-4 no-underline transition-colors hover:bg-[var(--sp-surface-subtle)] sm:flex-row sm:items-center">
                   <div class="flex items-baseline gap-4">
                     <span class="sp-call-tag">FR-05</span>
@@ -401,6 +408,7 @@
                   </div>
                   <span class="text-xs font-medium text-[var(--sp-accent-ink)]">Lihat laporan</span>
                 </a>
+                {% endif %}
               </div>
             </section>
           </div>
@@ -418,6 +426,9 @@
       </footer>
     </div>
   </div>
+
+  <!-- Floating Toast Container untuk Notifikasi Instan -->
+  <div id="sp-toast-root" aria-live="polite" class="pointer-events-none fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2"></div>
 
   <script>
     function toggleMobileSidebar(open) {
@@ -440,6 +451,84 @@
         toggleMobileSidebar(false);
       }
     });
+
+    window.spShowToast = function (message, type) {
+      const root = document.getElementById('sp-toast-root');
+      if (!root) return;
+      const isError = type === 'error';
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg transition-opacity duration-200 '
+        + (isError
+          ? 'border-red-200 bg-[#fcf2f2] text-[#991b1b]'
+          : 'border-emerald-200 bg-[#f0f9f4] text-[#166534]');
+      el.setAttribute('role', isError ? 'alert' : 'status');
+      const dot = document.createElement('span');
+      dot.className = 'mt-1.5 h-2 w-2 shrink-0 rounded-full ' + (isError ? 'bg-[#dc2626]' : 'bg-[#006b54]');
+      const text = document.createElement('p');
+      text.className = 'font-medium leading-snug';
+      text.textContent = message;
+      el.appendChild(dot);
+      el.appendChild(text);
+      root.appendChild(el);
+      setTimeout(function () {
+        el.style.opacity = '0';
+        setTimeout(function () { el.remove(); }, 220);
+      }, 4200);
+    };
+
+    window.spBorrowBook = async function (buttonEl, bookId) {
+      if (!buttonEl || buttonEl.disabled) return;
+      const originalHtml = buttonEl.innerHTML;
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Mengirim...';
+
+      try {
+        const formData = new FormData();
+        formData.append('book_id', String(bookId));
+        const response = await fetch('/sirkulasi/pinjam', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: formData
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
+
+        if (response.status === 401 || data.login_required) {
+          window.location.href = data.redirect || '/auth/login';
+          return;
+        }
+
+        if (response.ok && data.ok) {
+          const badge = document.createElement('span');
+          badge.className = 'sp-badge sp-badge-warning inline-flex min-h-[32px] items-center justify-center px-3 font-medium';
+          badge.innerHTML = '<span class="sp-dot sp-dot--warning" aria-hidden="true"></span><span>Menunggu Verifikasi</span>';
+          buttonEl.replaceWith(badge);
+          window.spShowToast(data.message || 'Pengajuan pinjam berhasil dikirim, menunggu verifikasi petugas.', 'success');
+          return;
+        }
+
+        if (response.status === 409 || data.already_requested) {
+          const badge = document.createElement('span');
+          badge.className = 'sp-badge sp-badge-warning inline-flex min-h-[32px] items-center justify-center px-3 font-medium';
+          badge.innerHTML = '<span class="sp-dot sp-dot--warning" aria-hidden="true"></span><span>Menunggu Verifikasi</span>';
+          buttonEl.replaceWith(badge);
+          window.spShowToast(data.message || 'Buku ini sudah dalam pengajuan atau pinjaman aktif Anda.', 'error');
+          return;
+        }
+
+        buttonEl.disabled = false;
+        buttonEl.innerHTML = originalHtml;
+        window.spShowToast(data.message || 'Gagal mengajukan peminjaman.', 'error');
+      } catch (err) {
+        buttonEl.disabled = false;
+        buttonEl.innerHTML = originalHtml;
+        window.spShowToast('Terjadi gangguan jaringan saat mengirim pengajuan.', 'error');
+      }
+    };
   </script>
 </body>
 </html>
