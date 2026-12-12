@@ -674,3 +674,57 @@ def test_turso_cache_invalidation_and_tfidf_matrix_caching(isolated_db: Path):
     assert books_a is books_b
 
 
+def test_recommendations_rbac_isolation_and_mode2_filters(isolated_db: Path):
+    # 1. Login sebagai anggota (Alya, user_id=1)
+    member_client = TestClient(app)
+    login_res = member_client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 303
+    assert login_res.cookies.get("user_role") == "anggota"
+
+    # Akses API rekomendasi milik sendiri -> 200 OK
+    own_api = member_client.get("/api/recommendations/user/1")
+    assert own_api.status_code == 200
+    assert own_api.json()["user"]["user_id"] == 1
+
+    # Akses API rekomendasi milik anggota lain -> 403 Forbidden
+    other_api = member_client.get("/api/recommendations/user/2")
+    assert other_api.status_code == 403
+    assert other_api.json()["detail"] == "Anggota hanya dapat mengakses rekomendasi untuk akunnya sendiri."
+
+    # Halaman /rekomendasi untuk anggota: tanpa dropdown user lain, ada kartu identitas & filter Mode 02
+    member_page = member_client.get("/rekomendasi")
+    assert member_page.status_code == 200
+    assert '<select id="user-id"' not in member_page.text
+    assert "Bagas" not in member_page.text
+    assert "Citra" not in member_page.text
+    assert "Perbarui rekomendasi saya" in member_page.text
+    assert 'id="ref-book-search"' in member_page.text
+    assert 'id="ref-book-category"' in member_page.text
+    assert 'id="ref-book-count"' in member_page.text
+
+    # 2. Guest di /rekomendasi: tombol login di Mode 01, filter Mode 02 tetap tersedia
+    guest_client = TestClient(app)
+    guest_page = guest_client.get("/rekomendasi")
+    assert guest_page.status_code == 200
+    assert '<select id="user-id"' not in guest_page.text
+    assert 'href="/auth/login"' in guest_page.text
+    assert 'id="ref-book-search"' in guest_page.text
+    assert 'id="ref-book-category"' in guest_page.text
+
+    # 3. Petugas di /rekomendasi: tetap dapat memilih anggota lain untuk simulasi
+    staff_client = TestClient(app)
+    staff_client.post(
+        "/auth/login",
+        data={"email": "rifa@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    staff_page = staff_client.get("/rekomendasi")
+    assert staff_page.status_code == 200
+    assert '<select id="user-id"' in staff_page.text
+    assert staff_client.get("/api/recommendations/user/2").status_code == 200
+
+

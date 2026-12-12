@@ -21,6 +21,39 @@
   <!-- Panel Pemilih Mode Simulasi: User vs Buku -->
   <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
     <!-- Mode 1: User-Based / History Profile -->
+    {% if user_role == 'anggota' and user_id %}
+    <form
+      id="user-form"
+      class="sp-card flex flex-col justify-between p-6 transition-colors"
+      onsubmit="return loadRecommendations(event, 'user')"
+    >
+      <div>
+        <span class="sp-call-no">Mode 01 · Profil riwayat pribadi</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi personal untuk Anda</h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
+          Menyusun vektor rata-rata dari buku yang pernah Anda pinjam dan mengecualikan judul yang sudah dibaca. Jika belum memiliki riwayat, sistem menampilkan koleksi terpopuler.
+        </p>
+
+        <input type="hidden" id="user-id" name="user_id" value="{{ user_id }}">
+        <div class="mt-5 flex items-center gap-3 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-4">
+          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--sp-accent-soft)] text-sm font-medium text-[var(--sp-accent-ink)]" aria-hidden="true">
+            {{ (user_nama or 'A')[:1]|upper }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-[var(--sp-ink)]">{{ user_nama }}</p>
+            <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">Peran: Anggota</p>
+          </div>
+          <span class="sp-call-tag shrink-0">Akun aktif</span>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <button class="sp-btn sp-btn-primary w-full" type="submit">
+          <span>Perbarui rekomendasi saya</span>
+        </button>
+      </div>
+    </form>
+    {% elif user_role in ['petugas', 'pengelola'] %}
     <form
       id="user-form"
       class="sp-card flex flex-col justify-between p-6 transition-colors"
@@ -51,6 +84,23 @@
         </button>
       </div>
     </form>
+    {% else %}
+    <div id="user-form" class="sp-card flex flex-col justify-between p-6">
+      <div>
+        <span class="sp-call-no">Mode 01 · Profil riwayat</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berbasis riwayat pinjam</h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
+          Masuk ke akun anggota SmartPustaka untuk mendapatkan rekomendasi buku personal berdasarkan riwayat peminjaman Anda. Sementara itu, Anda tetap dapat mencoba pencarian buku serupa di Mode 02.
+        </p>
+      </div>
+
+      <div class="mt-6">
+        <a href="/auth/login" class="sp-btn sp-btn-primary w-full">
+          <span>Masuk untuk rekomendasi personal</span>
+        </a>
+      </div>
+    </div>
+    {% endif %}
 
     <!-- Mode 2: Item-to-Item Content-Based -->
     <form
@@ -65,20 +115,53 @@
           Menghitung kedekatan kosakata kategori, judul, dan sinopsis terhadap satu buku acuan untuk menemukan bacaan lanjutan dengan topik terdekat.
         </p>
 
-        <div class="mt-5">
-          <label for="book-id" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-            Buku acuan katalog
-          </label>
-          <select id="book-id" name="book_id" class="sp-select" required>
-            {% for book in books %}
-            <option value="{{ book.id }}">{{ book.title }} · {{ book.author }}</option>
-            {% endfor %}
-          </select>
+        <div class="mt-5 space-y-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div class="sm:col-span-7">
+              <label for="ref-book-search" class="mb-1.5 block text-xs font-medium text-[var(--sp-secondary)]">
+                Cari judul atau penulis
+              </label>
+              <input
+                type="search"
+                id="ref-book-search"
+                autocomplete="off"
+                placeholder="Cari judul atau penulis..."
+                class="sp-input !min-h-[38px] !py-1.5 text-xs"
+              >
+            </div>
+            <div class="sm:col-span-5">
+              <label for="ref-book-category" class="mb-1.5 block text-xs font-medium text-[var(--sp-secondary)]">
+                Kategori
+              </label>
+              <select id="ref-book-category" class="sp-select !min-h-[38px] !py-1.5 text-xs">
+                <option value="">Semua kategori</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-baseline justify-between gap-2">
+              <label for="book-id" class="block text-xs font-medium text-[var(--sp-secondary)]">
+                Buku acuan katalog
+              </label>
+              <span id="ref-book-count" class="font-mono-tabular text-[11px] text-[var(--sp-muted)]">
+                Menampilkan {{ books|length }} dari {{ books|length }} buku
+              </span>
+            </div>
+            <select id="book-id" name="book_id" class="sp-select" required>
+              {% for book in books %}
+              <option value="{{ book.id }}">{{ book.title }} · {{ book.author }}</option>
+              {% endfor %}
+            </select>
+          </div>
         </div>
       </div>
 
       <div class="mt-6">
-        <button class="sp-btn sp-btn-secondary w-full" type="submit">
+        <button id="similar-submit-btn" class="sp-btn sp-btn-secondary w-full disabled:opacity-50" type="submit">
           <span>Cari buku serupa</span>
         </button>
       </div>
@@ -97,7 +180,38 @@
   </section>
 </section>
 
+<script id="ref-books-data" type="application/json">
+  {{ books | tojson }}
+</script>
+
 <script>
+async function fetchAndRenderRecommendations(mode, id) {
+  if (!id) return;
+  highlightActiveModeCard(mode);
+  const result = document.getElementById('result');
+
+  result.innerHTML = `
+    <div class="sp-card p-8 text-center">
+      <p class="text-base font-medium text-[var(--sp-ink)]">Menghitung matriks kemiripan</p>
+      <p class="mt-1 text-sm text-[var(--sp-secondary)]">Mengekstraksi bobot TF-IDF koleksi dan mengurutkan skor cosine similarity</p>
+    </div>
+  `;
+
+  try {
+    const response = await fetch(`/api/recommendations/${mode}/${encodeURIComponent(id)}`);
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || 'Permintaan rekomendasi gagal diproses.');
+    renderResults(payload);
+  } catch (error) {
+    result.innerHTML = `
+      <div role="alert" class="sp-alert border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+        <h2 id="result-title" class="text-base font-medium">Rekomendasi gagal dimuat</h2>
+        <p class="mt-1 text-sm">${escapeHtml(error.message)}</p>
+      </div>
+    `;
+  }
+}
+
 function highlightActiveModeCard(mode) {
   const userCard = document.getElementById('user-form');
   const bookCard = document.getElementById('book-form');
@@ -114,30 +228,10 @@ function highlightActiveModeCard(mode) {
 
 async function loadRecommendations(event, mode) {
   event.preventDefault();
-  highlightActiveModeCard(mode);
-  const result = document.getElementById('result');
-  const id = event.currentTarget.elements[mode === 'user' ? 'user_id' : 'book_id'].value;
-
-  result.innerHTML = `
-    <div class="sp-card p-8 text-center">
-      <p class="text-base font-medium text-[var(--sp-ink)]">Menghitung matriks kemiripan</p>
-      <p class="mt-1 text-sm text-[var(--sp-secondary)]">Mengekstraksi bobot TF-IDF koleksi dan mengurutkan skor cosine similarity</p>
-    </div>
-  `;
-
-  try {
-    const response = await fetch(`/api/recommendations/${mode}/${id}`);
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail || 'Permintaan rekomendasi gagal diproses.');
-    renderResults(payload);
-  } catch (error) {
-    result.innerHTML = `
-      <div role="alert" class="sp-alert border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
-        <h2 id="result-title" class="text-base font-medium">Rekomendasi gagal dimuat</h2>
-        <p class="mt-1 text-sm">${escapeHtml(error.message)}</p>
-      </div>
-    `;
-  }
+  const field = event.currentTarget.elements[mode === 'user' ? 'user_id' : 'book_id'];
+  const id = field ? field.value : '';
+  if (!id) return false;
+  await fetchAndRenderRecommendations(mode, id);
   return false;
 }
 
@@ -272,5 +366,71 @@ function escapeHtml(value) {
     '"': '&quot;'
   }[char]));
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Filter real-time teks & kategori untuk Buku Acuan Mode 02
+  const booksDataEl = document.getElementById('ref-books-data');
+  const searchInput = document.getElementById('ref-book-search');
+  const categorySelect = document.getElementById('ref-book-category');
+  const bookSelect = document.getElementById('book-id');
+  const countLabel = document.getElementById('ref-book-count');
+  const similarBtn = document.getElementById('similar-submit-btn');
+
+  let allRefBooks = [];
+  if (booksDataEl) {
+    try {
+      allRefBooks = JSON.parse(booksDataEl.textContent) || [];
+    } catch (_) {
+      allRefBooks = [];
+    }
+  }
+
+  function applyRefBookFilters() {
+    if (!bookSelect) return;
+    const kw = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const cat = categorySelect ? categorySelect.value : '';
+
+    const matched = allRefBooks.filter(function (book) {
+      const catOk = !cat || book.category === cat;
+      if (!catOk) return false;
+      if (!kw) return true;
+      const hay = ((book.title || '') + ' ' + (book.author || '')).toLowerCase();
+      return hay.includes(kw);
+    });
+
+    bookSelect.innerHTML = '';
+    if (matched.length > 0) {
+      matched.forEach(function (book) {
+        const opt = document.createElement('option');
+        opt.value = String(book.id);
+        opt.textContent = book.title + ' · ' + book.author;
+        bookSelect.appendChild(opt);
+      });
+      bookSelect.selectedIndex = 0;
+      if (similarBtn) similarBtn.disabled = false;
+    } else {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.disabled = true;
+      emptyOpt.selected = true;
+      emptyOpt.textContent = 'Tidak ada buku yang cocok';
+      bookSelect.appendChild(emptyOpt);
+      if (similarBtn) similarBtn.disabled = true;
+    }
+
+    if (countLabel) {
+      countLabel.textContent = `Menampilkan ${matched.length} dari ${allRefBooks.length} buku`;
+    }
+  }
+
+  if (searchInput) searchInput.addEventListener('input', applyRefBookFilters);
+  if (categorySelect) categorySelect.addEventListener('change', applyRefBookFilters);
+
+  // 2. Auto-load rekomendasi personal saat anggota membuka /rekomendasi
+  const autoMemberUserId = {{ user_id | tojson if user_role == 'anggota' and user_id else 'null' }};
+  if (autoMemberUserId) {
+    fetchAndRenderRecommendations('user', autoMemberUserId);
+  }
+});
 </script>
 {% endblock %}
