@@ -189,8 +189,13 @@ def analytics_dashboard(request: Request):
 
 
 @router.get("/laporan/export-csv")
-def export_circulation_csv():
+def export_circulation_csv(request: Request):
     """Mengekspor seluruh rekap transaksi peminjaman ke dalam file CSV."""
+    if request.cookies.get("user_role") == "anggota":
+        msg = quote_plus(
+            "Akses ditolak. Halaman Laporan & Analitik khusus untuk Petugas dan Pengelola."
+        )
+        return RedirectResponse(url=f"/?error={msg}", status_code=303)
     _, borrowings_df = _load_analytics_dataframes()
 
     export_columns = {

@@ -15,12 +15,14 @@
       </p>
     </div>
 
+    {% if user_role in ['petugas', 'pengelola'] %}
     <a href="#form-tambah" class="sp-btn sp-btn-primary shrink-0">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 5v14M5 12h14" />
       </svg>
       <span>Tambah buku baru</span>
     </a>
+    {% endif %}
   </header>
 
   <!-- Notifikasi -->
@@ -223,6 +225,7 @@
               Detail buku
             </a>
 
+            {% if user_role in ['petugas', 'pengelola'] %}
             <button
               type="button"
               onclick="const panel = document.getElementById('edit-panel-{{ book['id'] }}'); panel.open = !panel.open;"
@@ -240,8 +243,10 @@
                 Hapus
               </button>
             </form>
+            {% endif %}
           </div>
 
+          {% if user_role in ['petugas', 'pengelola'] %}
           <!-- Panel Edit Inline -->
           <details id="edit-panel-{{ book['id'] }}" class="rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)]">
             <summary class="px-3 py-2 text-xs font-medium text-[var(--sp-secondary)] hover:text-[var(--sp-ink)]">
@@ -320,6 +325,7 @@
               </button>
             </form>
           </details>
+          {% endif %}
         </div>
       </article>
       {% endfor %}
@@ -339,6 +345,7 @@
     {% endif %}
   </section>
 
+  {% if user_role in ['petugas', 'pengelola'] %}
   <!-- Formulir Tambah Buku Baru -->
   <section id="form-tambah" aria-labelledby="add-book-heading" class="sp-card scroll-mt-20 p-6 sm:p-8">
     <div class="border-b border-[var(--sp-line)] pb-4">
@@ -431,5 +438,6 @@
       </div>
     </form>
   </section>
+  {% endif %}
 </div>
 {% endblock %}

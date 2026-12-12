@@ -23,6 +23,19 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 # Engine rekomendasi FR-04
 recommender = RecommenderEngine()
 
+STAFF_ROLES = {"petugas", "pengelola"}
+
+
+def _require_staff_role(request: Request) -> str:
+    """Tolak operasi CRUD katalog bagi selain petugas dan pengelola."""
+    role = (request.cookies.get("user_role") or "").strip().lower()
+    if role not in STAFF_ROLES:
+        raise HTTPException(
+            status_code=403,
+            detail="Akses ditolak: hanya petugas atau pengelola yang dapat mengelola katalog buku.",
+        )
+    return role
+
 
 # =====================================================
 # 1. HALAMAN KATALOG BUKU
@@ -85,6 +98,7 @@ def catalog(
         context={
             "page_title": "Katalog Buku",
             "active_page": "catalog",
+            "user_role": request.cookies.get("user_role"),
             "books": books,
             "categories": categories,
             "q": q,
@@ -142,6 +156,7 @@ def book_detail(request: Request, book_id: int):
         context={
             "page_title": book["title"],
             "active_page": "catalog",
+            "user_role": request.cookies.get("user_role"),
             "book": book,
             "similar_books": similar_books,
             "recommendation_error": recommendation_error
@@ -156,12 +171,14 @@ def book_detail(request: Request, book_id: int):
 
 @router.post("/katalog/tambah", name="add_book")
 def add_book(
+    request: Request,
     title: str = Form(...),
     author: str = Form(...),
     category: str = Form(...),
     synopsis: str = Form(...),
     stock: int = Form(...)
 ):
+    _require_staff_role(request)
 
     # Validasi input
     title = title.strip()
@@ -222,6 +239,7 @@ def add_book(
 
 @router.post("/katalog/edit/{book_id}", name="edit_book")
 def edit_book(
+    request: Request,
     book_id: int,
     title: str = Form(...),
     author: str = Form(...),
@@ -229,6 +247,7 @@ def edit_book(
     synopsis: str = Form(...),
     stock: int = Form(...)
 ):
+    _require_staff_role(request)
 
     title = title.strip()
     author = author.strip()
@@ -298,7 +317,8 @@ def edit_book(
 # =====================================================
 
 @router.post("/katalog/hapus/{book_id}", name="delete_book")
-def delete_book(book_id: int):
+def delete_book(request: Request, book_id: int):
+    _require_staff_role(request)
 
     try:
         with get_connection() as connection:

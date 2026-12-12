@@ -204,11 +204,11 @@ def circulation_page(
     session_role = request.cookies.get("user_role")
     session_user_id_raw = request.cookies.get("user_id")
     session_user_name = request.cookies.get("user_nama") or "Anggota"
-    is_member_view = session_role == "anggota" and bool(session_user_id_raw)
-    member_uid = int(session_user_id_raw) if is_member_view and session_user_id_raw.isdigit() else None
+    is_member_view = session_role == "anggota"
+    member_uid = int(session_user_id_raw) if is_member_view and session_user_id_raw and session_user_id_raw.isdigit() else None
 
     with get_connection() as connection:
-        if is_member_view and member_uid is not None:
+        if is_member_view:
             users = []
             available_books = []
         else:
@@ -253,9 +253,9 @@ def circulation_page(
 
         where_clauses: list[str] = []
         query_params: list = []
-        if is_member_view and member_uid is not None:
+        if is_member_view:
             where_clauses.append("br.user_id = ?")
-            query_params.append(member_uid)
+            query_params.append(member_uid if member_uid is not None else -1)
         if active_filter != "semua":
             where_clauses.append("br.status = ?")
             query_params.append(active_filter)
@@ -276,7 +276,8 @@ def circulation_page(
             tuple(query_params),
         ).fetchall()
 
-        if is_member_view and member_uid is not None:
+        if is_member_view:
+            effective_member_uid = member_uid if member_uid is not None else -1
             all_rows = connection.execute(
                 """
                 SELECT
@@ -288,7 +289,7 @@ def circulation_page(
                 FROM borrowings
                 WHERE user_id = ?
                 """,
-                (member_uid,),
+                (effective_member_uid,),
             ).fetchall()
 
             category_rows = connection.execute(
@@ -302,7 +303,7 @@ def circulation_page(
                 GROUP BY bk.category
                 ORDER BY total DESC, bk.category ASC
                 """,
-                (member_uid,),
+                (effective_member_uid,),
             ).fetchall()
         else:
             all_rows = connection.execute(

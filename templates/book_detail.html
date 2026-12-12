@@ -202,9 +202,22 @@
           </p>
         </div>
 
-        <div class="mt-4 border-t border-[var(--sp-line)] pt-3">
-          <a href="/katalog/{{ item['book_id'] }}" class="sp-btn-sm sp-btn-secondary w-full">
-            Lihat detail buku
+        <div class="mt-4 flex items-center gap-2 border-t border-[var(--sp-line)] pt-3">
+          {% if item['stock'] > 0 %}
+          <button
+            type="button"
+            onclick="spBorrowBook(this, {{ item['book_id'] }})"
+            class="sp-btn-sm sp-btn-primary flex-1"
+          >
+            Pinjam Buku
+          </button>
+          {% else %}
+          <button type="button" disabled class="sp-btn-sm sp-btn-secondary flex-1 opacity-50">
+            Stok Habis
+          </button>
+          {% endif %}
+          <a href="/katalog/{{ item['book_id'] }}" class="sp-btn-sm sp-btn-secondary">
+            Detail
           </a>
         </div>
       </article>

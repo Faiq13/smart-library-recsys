@@ -188,8 +188,17 @@ def test_full_end_to_end_user_journey_and_recsys_shift(isolated_db: Path):
     assert login_res.headers["location"] == "/rekomendasi"
     assert login_res.cookies.get("user_role") == "anggota"
 
-    # 3. Tambah buku baru ke katalog (Teknologi / Sistem Terdistribusi)
-    add_book_res = client.post(
+    # 3. Tambah buku baru ke katalog sebagai petugas (RBAC: hanya petugas/pengelola)
+    staff_client = TestClient(app)
+    staff_login = staff_client.post(
+        "/auth/login",
+        data={"email": "rifa@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert staff_login.status_code == 303
+    assert staff_login.cookies.get("user_role") == "petugas"
+
+    add_book_res = staff_client.post(
         "/katalog/tambah",
         data={
             "title": "Arsitektur Microservices Python",
@@ -305,9 +314,9 @@ def test_full_end_to_end_user_journey_and_recsys_shift(isolated_db: Path):
     for item in updated_rec["recommendations"]:
         assert 0.0 <= item["score"] <= 1.0
 
-    # Verifikasi analitik & export CSV tetap berjalan mulus pasca transaksi
-    assert client.get("/analytics/laporan").status_code == 200
-    assert client.get("/analytics/laporan/export-csv").status_code == 200
+    # Verifikasi analitik & export CSV tetap berjalan mulus pasca transaksi (akses petugas)
+    assert staff_client.get("/analytics/laporan").status_code == 200
+    assert staff_client.get("/analytics/laporan/export-csv").status_code == 200
 
 
 def test_petugas_login_shows_anggota_navigation(isolated_db: Path):
@@ -512,5 +521,156 @@ def test_instant_ajax_borrow_returns_json_without_redirect(isolated_db: Path):
     assert payload["status"] == "menunggu"
     assert payload["book_id"] == target_book_id
     assert payload["borrowing_id"] is not None
+
+
+def test_catalog_crud_hidden_and_blocked_for_anggota_and_guest(isolated_db: Path):
+    # 1. Guest tidak melihat tombol/form CRUD dan ditolak 403 pada POST CRUD
+    guest_client = TestClient(app)
+    guest_catalog = guest_client.get("/katalog")
+    assert guest_catalog.status_code == 200
+    assert "Tambah buku baru" not in guest_catalog.text
+    assert 'id="form-tambah"' not in guest_catalog.text
+    assert 'action="/katalog/edit/' not in guest_catalog.text
+    assert 'action="/katalog/hapus/' not in guest_catalog.text
+    assert "spBorrowBook(this," in guest_catalog.text
+
+    assert guest_client.post(
+        "/katalog/tambah",
+        data={"title": "X", "author": "Y", "category": "Z", "synopsis": "S", "stock": 1},
+    ).status_code == 403
+    assert guest_client.post(
+        "/katalog/edit/1",
+        data={"title": "X", "author": "Y", "category": "Z", "synopsis": "S", "stock": 1},
+    ).status_code == 403
+    assert guest_client.post("/katalog/hapus/1").status_code == 403
+
+    # 2. Anggota tidak melihat tombol/form CRUD dan ditolak 403 pada POST CRUD
+    member_client = TestClient(app)
+    login_member = member_client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_member.status_code == 303
+    assert login_member.cookies.get("user_role") == "anggota"
+
+    member_catalog = member_client.get("/katalog")
+    assert member_catalog.status_code == 200
+    assert "Tambah buku baru" not in member_catalog.text
+    assert 'id="form-tambah"' not in member_catalog.text
+    assert 'action="/katalog/edit/' not in member_catalog.text
+    assert 'action="/katalog/hapus/' not in member_catalog.text
+    assert "Pinjam Buku" in member_catalog.text
+
+    assert member_client.post(
+        "/katalog/tambah",
+        data={"title": "X", "author": "Y", "category": "Z", "synopsis": "S", "stock": 1},
+    ).status_code == 403
+    assert member_client.post(
+        "/katalog/edit/1",
+        data={"title": "X", "author": "Y", "category": "Z", "synopsis": "S", "stock": 1},
+    ).status_code == 403
+    assert member_client.post("/katalog/hapus/1").status_code == 403
+
+    # Detail buku & rekomendasi juga menyediakan tombol Pinjam Buku instan
+    detail_res = member_client.get("/katalog/1")
+    assert detail_res.status_code == 200
+    assert "spBorrowBook(this," in detail_res.text
+
+    rec_res = member_client.get("/rekomendasi")
+    assert rec_res.status_code == 200
+    assert "spBorrowBook(this," in rec_res.text
+
+    # 3. Petugas melihat CRUD katalog & searchable book picker pada /sirkulasi
+    staff_client = TestClient(app)
+    login_staff = staff_client.post(
+        "/auth/login",
+        data={"email": "rifa@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    assert login_staff.status_code == 303
+    staff_catalog = staff_client.get("/katalog")
+    assert staff_catalog.status_code == 200
+    assert "Tambah buku baru" in staff_catalog.text
+    assert 'id="form-tambah"' in staff_catalog.text
+    assert 'action="/katalog/edit/' in staff_catalog.text
+    assert 'action="/katalog/hapus/' in staff_catalog.text
+
+    staff_circ = staff_client.get("/sirkulasi")
+    assert staff_circ.status_code == 200
+    assert 'id="staff-borrow-form"' in staff_circ.text
+    assert 'id="book-search-input"' in staff_circ.text
+
+
+def test_member_circulation_qr_and_category_chart_with_empty_state(isolated_db: Path):
+    # 1. Anggota dengan riwayat + pinjaman aktif melihat QR Bukti Pinjam & grafik kategori
+    member_client = TestClient(app)
+    member_client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    # Pastikan minimal ada 1 transaksi status 'menunggu'
+    with database.get_connection() as conn:
+        book_row = conn.execute(
+            """
+            SELECT id FROM books
+            WHERE stock > 0
+              AND id NOT IN (SELECT book_id FROM borrowings WHERE user_id = 1 AND status IN ('menunggu', 'dipinjam'))
+            LIMIT 1
+            """
+        ).fetchone()
+    assert book_row is not None
+    borrow_res = member_client.post(
+        "/sirkulasi/pinjam",
+        data={"book_id": book_row["id"]},
+        headers={"Accept": "application/json"},
+    )
+    assert borrow_res.status_code == 200
+    borrowing_id = borrow_res.json()["borrowing_id"]
+
+    circ_res = member_client.get("/sirkulasi")
+    assert circ_res.status_code == 200
+    assert f"SP-TRX-{borrowing_id}" in circ_res.text
+    assert "Lihat QR Bukti Pinjam" in circ_res.text
+    assert 'id="memberCategoryChart"' in circ_res.text
+
+    # 2. Anggota baru tanpa riwayat melihat empty state grafik kategori
+    new_client = TestClient(app)
+    new_client.post(
+        "/auth/register",
+        data={
+            "name": "Anggota Baru Kosong",
+            "email": "kosong@example.com",
+            "password": "password123",
+            "confirm_password": "password123",
+        },
+        follow_redirects=False,
+    )
+    new_client.post(
+        "/auth/login",
+        data={"email": "kosong@example.com", "password": "password123"},
+        follow_redirects=False,
+    )
+    empty_circ = new_client.get("/sirkulasi")
+    assert empty_circ.status_code == 200
+    assert 'id="member-category-empty"' in empty_circ.text
+    assert "Belum ada statistik kategori bacaan" in empty_circ.text
+
+
+def test_turso_cache_invalidation_and_tfidf_matrix_caching(isolated_db: Path):
+    assert database.TURSO_CACHE_TTL_SECONDS == 45.0
+    assert database._is_cacheable_select("SELECT * FROM books") is True
+    assert database._is_write_or_ddl("INSERT INTO books VALUES (1)") is True
+    assert database._is_write_or_ddl("UPDATE books SET stock = 1") is True
+    assert database._is_write_or_ddl("DELETE FROM books WHERE id = 1") is True
+
+    # Verifikasi TF-IDF matrix di-cache pada panggilan berulang dengan fingerprint sama
+    engine = RecommenderEngine()
+    books_a, matrix_a, _ = engine._load_books_and_matrix()
+    books_b, matrix_b, _ = engine._load_books_and_matrix()
+    assert not books_a.empty
+    assert matrix_a is matrix_b
+    assert books_a is books_b
 
 
