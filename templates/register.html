@@ -1,132 +1,187 @@
-{% extends "base.html" %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title|default('Daftar Anggota · SmartPustaka') }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=glass1">
+</head>
+<body class="min-h-screen antialiased">
+  <a href="#register-main" class="skip-link">Loncat ke formulir registrasi</a>
 
-{% block content %}
-<div class="mx-auto max-w-4xl py-4">
-  <div class="sp-panel overflow-hidden">
-    <div class="grid grid-cols-1 lg:grid-cols-12">
-      <!-- Kolom Kiri: Informasi Keanggotaan -->
-      <section aria-label="Informasi keanggotaan baru" class="flex flex-col justify-between border-b border-[var(--sp-line)] border-l-4 border-l-[var(--sp-accent)] bg-[var(--sp-surface-subtle)] p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
-        <div>
-          <span class="sp-call-no">FR·01 · Pendaftaran anggota</span>
-          <h2 class="font-display-serif mt-4 text-3xl text-[var(--sp-ink)]">
-            Pendaftaran kartu baca kampus
-          </h2>
-          <p class="mt-3 text-sm leading-relaxed text-[var(--sp-secondary)]">
-            Setiap pendaftaran baru tercatat sebagai anggota peminjam dan langsung terhubung dengan profil rekomendasi bacaan.
-          </p>
+  <div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+    <!-- Sisi Kiri: Editorial Brand Panel -->
+    <aside aria-label="Identitas keanggotaan SmartPustaka" class="relative flex flex-col justify-between overflow-hidden border-b border-[var(--sp-line)] bg-[#004b3d] px-6 py-8 text-[#f7f4ee] sm:px-10 sm:py-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:px-14 lg:py-12">
+      <div class="pointer-events-none absolute inset-0 opacity-35" style="background: radial-gradient(36rem circle at 12% 10%, rgba(110, 203, 175, 0.35), transparent 60%), radial-gradient(32rem circle at 88% 88%, rgba(239, 230, 213, 0.22), transparent 60%);" aria-hidden="true"></div>
 
-          <dl class="mt-6 space-y-3 border-t border-[var(--sp-line)] pt-5 text-xs">
-            <div>
-              <dt class="font-medium text-[var(--sp-ink)]">Rekomendasi awal</dt>
-              <dd class="mt-0.5 text-[var(--sp-secondary)]">Menampilkan koleksi terpopuler selama belum ada riwayat pinjam</dd>
-            </div>
-            <div>
-              <dt class="font-medium text-[var(--sp-ink)]">Adaptasi otomatis</dt>
-              <dd class="mt-0.5 text-[var(--sp-secondary)]">Beralih ke vektor kemiripan TF-IDF segera setelah meminjam buku pertama</dd>
-            </div>
-          </dl>
-        </div>
-
-        <p class="font-mono-tabular mt-8 border-t border-[var(--sp-line)] pt-4 text-xs text-[var(--sp-muted)]">
-          PBKDF2-HMAC-SHA256 · Salted hash
-        </p>
-      </section>
-
-      <!-- Kolom Kanan: Formulir Registrasi -->
-      <section aria-labelledby="register-heading" class="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7">
-        <div>
-          <h1 id="register-heading" class="text-2xl font-medium text-[var(--sp-ink)]">Daftar anggota baru</h1>
-          <p class="mt-1 text-sm text-[var(--sp-secondary)]">
-            Lengkapi identitas untuk membuat akun keanggotaan perpustakaan
-          </p>
-        </div>
-
-        {% if error %}
-        <div role="alert" class="sp-alert mt-5 border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
-          <strong class="font-medium">Pendaftaran gagal:</strong> {{ error }}
-        </div>
-        {% endif %}
-
-        <form action="/auth/register" method="post" class="mt-6 space-y-4">
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-3 text-[#f7f4ee] no-underline">
+          <span class="inline-grid h-9 w-9 place-items-center rounded-lg bg-[#006b54] text-white ring-1 ring-white/25" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+            </svg>
+          </span>
           <div>
-            <label for="name" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-              Nama lengkap
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              required
-              autocomplete="name"
-              placeholder="Nama lengkap sesuai identitas kampus"
-              class="sp-input"
-            >
+            <span class="block text-base font-medium leading-none tracking-tight">SmartPustaka</span>
+            <span class="font-mono-tabular mt-1 block text-[11px] text-[#cfe4dc]">INDX·SP · Perpustakaan Kampus</span>
           </div>
+        </a>
 
-          <div>
-            <label for="email" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-              Alamat email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              autocomplete="email"
-              placeholder="nama@mahasiswa.ac.id"
-              class="sp-input"
-            >
-          </div>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label for="password" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-                Kata sandi
-              </label>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                minlength="6"
-                autocomplete="new-password"
-                placeholder="Min. 6 karakter"
-                class="sp-input"
-              >
-            </div>
-
-            <div>
-              <label for="confirm_password" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
-                Ulangi kata sandi
-              </label>
-              <input
-                type="password"
-                id="confirm_password"
-                name="confirm_password"
-                required
-                minlength="6"
-                autocomplete="new-password"
-                placeholder="Ketik ulang kata sandi"
-                class="sp-input"
-              >
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <button type="submit" class="sp-btn sp-btn-primary w-full">
-              Daftarkan akun anggota
-            </button>
-          </div>
-        </form>
-
-        <div class="mt-6 border-t border-[var(--sp-line)] pt-5 text-center text-sm text-[var(--sp-secondary)]">
-          Sudah memiliki akun terdaftar?
-          <a href="/auth/login" class="ml-1 font-medium text-[var(--sp-accent-ink)] hover:underline">
-            Masuk ke akun
+        <div class="flex items-center gap-2">
+          <a href="/" class="inline-flex min-h-[36px] items-center rounded-lg border border-white/20 bg-white/10 px-3 text-xs font-medium text-white no-underline transition hover:bg-white/20">
+            Beranda
+          </a>
+          <a href="/katalog" class="inline-flex min-h-[36px] items-center rounded-lg border border-white/20 bg-white/10 px-3 text-xs font-medium text-white no-underline transition hover:bg-white/20">
+            Katalog Publik
           </a>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <div class="relative z-10 my-10 max-w-xl lg:my-auto">
+        <span class="font-mono-tabular inline-flex items-center gap-2 text-xs text-[#b8ded1]">
+          <span class="inline-block h-px w-4 bg-[#86d1ba]" aria-hidden="true"></span>
+          FR·01 · Pendaftaran Kartu Baca
+        </span>
+        <h1 class="font-display-serif mt-4 text-4xl leading-tight text-white sm:text-5xl">
+          Buat kartu keanggotaan ruang baca digital
+        </h1>
+        <p class="mt-4 text-sm leading-relaxed text-[#dcebe5] sm:text-base">
+          Setiap anggota baru langsung terhubung ke mesin rekomendasi SmartPustaka. Mulai dari koleksi populer saat cold-start, lalu beradaptasi otomatis mengikuti minat bacaan Anda.
+        </p>
+
+        <dl class="mt-8 space-y-4 border-t border-white/15 pt-6 text-sm">
+          <div class="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+            <dt class="font-medium text-white">Rekomendasi adaptif otomatis</dt>
+            <dd class="mt-1 text-xs text-[#cfe4dc]">
+              Beralih dari daftar terpopuler ke profil vektor TF-IDF &amp; Cosine Similarity segera setelah peminjaman pertama.
+            </dd>
+          </div>
+          <div class="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+            <dt class="font-medium text-white">Sirkulasi &amp; katalog transparan</dt>
+            <dd class="mt-1 text-xs text-[#cfe4dc]">
+              Ajukan peminjaman koleksi, pantau jatuh tempo 7 hari, dan jelajahi 120+ judul lintas 13 disiplin ilmu.
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-[#c2ddd4]">
+        <span>Peran bawaan pendaftaran mandiri: Anggota</span>
+        <span class="font-mono-tabular">PBKDF2-HMAC-SHA256</span>
+      </div>
+    </aside>
+
+    <!-- Sisi Kanan: Frosted Glass Auth Card -->
+    <main id="register-main" class="flex flex-col justify-center px-6 py-10 sm:px-10 lg:col-span-6 lg:px-16">
+      <div class="mx-auto w-full max-w-md">
+        <section aria-labelledby="register-heading" class="sp-panel p-6 sm:p-8">
+          <div>
+            <span class="sp-call-no">INDX·SP · Registrasi baru</span>
+            <h2 id="register-heading" class="mt-3 text-2xl font-medium text-[var(--sp-ink)]">
+              Daftar anggota baru
+            </h2>
+            <p class="mt-1 text-sm text-[var(--sp-secondary)]">
+              Lengkapi identitas berikut untuk membuat akun keanggotaan perpustakaan
+            </p>
+          </div>
+
+          {% if error %}
+          <div role="alert" class="sp-alert mt-5 border border-red-200 bg-[var(--sp-danger-bg)] text-[var(--sp-danger-ink)]">
+            <strong class="font-medium">Pendaftaran gagal:</strong> {{ error }}
+          </div>
+          {% endif %}
+
+          <form action="/auth/register" method="post" class="mt-6 space-y-4">
+            <div>
+              <label for="name" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+                Nama lengkap
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="Nama lengkap sesuai identitas kampus"
+                class="sp-input"
+              >
+            </div>
+
+            <div>
+              <label for="email" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+                Alamat email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="nama@mahasiswa.ac.id"
+                class="sp-input"
+              >
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="password" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+                  Kata sandi
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Min. 6 karakter"
+                  class="sp-input"
+                >
+              </div>
+
+              <div>
+                <label for="confirm_password" class="mb-2 block text-xs font-medium text-[var(--sp-secondary)]">
+                  Ulangi kata sandi
+                </label>
+                <input
+                  type="password"
+                  id="confirm_password"
+                  name="confirm_password"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Ketik ulang sandi"
+                  class="sp-input"
+                >
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="sp-btn sp-btn-primary w-full">
+                Daftarkan akun anggota
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-6 rounded-xl border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-4 text-xs text-[var(--sp-secondary)]">
+            <p class="font-medium text-[var(--sp-ink)]">Ingin langsung mencoba tanpa mendaftar?</p>
+            <p class="mt-1">
+              Gunakan akun demo <code class="sp-call-tag">alya@example.com</code> (Anggota) atau
+              <code class="sp-call-tag">rifa@example.com</code> (Petugas) dengan sandi <code class="sp-call-tag">123456</code> di halaman login.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-[var(--sp-line)] pt-5 text-center text-sm text-[var(--sp-secondary)]">
+            Sudah memiliki akun terdaftar?
+            <a href="/auth/login" class="ml-1 font-medium text-[var(--sp-accent-ink)] hover:underline">
+              Masuk ke akun
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
-</div>
-{% endblock %}
+</body>
+</html>

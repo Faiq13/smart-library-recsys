@@ -22,7 +22,7 @@ class RecommenderEngine:
     def _load_books(self) -> pd.DataFrame:
         with get_connection() as connection:
             frame = pd.read_sql_query(
-                "SELECT id, title, author, category, synopsis, stock FROM books ORDER BY id",
+                "SELECT id, title, author, category, synopsis, cover_url, stock FROM books ORDER BY id",
                 connection,
             )
         if frame.empty:
@@ -43,11 +43,13 @@ class RecommenderEngine:
 
     @staticmethod
     def _book_payload(row: pd.Series, score: float, reason: str) -> dict[str, Any]:
+        raw_cover = row["cover_url"] if "cover_url" in row and pd.notna(row["cover_url"]) else ""
         return {
             "book_id": int(row["id"]),
             "title": str(row["title"]),
             "author": str(row["author"]),
             "category": str(row["category"]),
+            "cover_url": str(raw_cover),
             "stock": int(row["stock"]),
             "score": round(float(score), 4),
             "score_percent": round(float(score) * 100, 2),
@@ -83,6 +85,7 @@ class RecommenderEngine:
                 "book_id": int(selected["id"]),
                 "title": str(selected["title"]),
                 "category": str(selected["category"]),
+                "cover_url": str(selected["cover_url"]) if "cover_url" in selected and pd.notna(selected["cover_url"]) else "",
             },
             "recommendations": items,
         }

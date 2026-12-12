@@ -73,7 +73,7 @@ def _load_home_snapshot() -> dict:
 
             top_row = conn.execute(
                 """
-                SELECT b.id, b.title, b.author, b.category, b.stock, b.total_stock, COUNT(br.id) AS loan_count
+                SELECT b.id, b.title, b.author, b.category, b.cover_url, b.stock, b.total_stock, COUNT(br.id) AS loan_count
                 FROM books b
                 LEFT JOIN borrowings br ON br.book_id = b.id
                 GROUP BY b.id

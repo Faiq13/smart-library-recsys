@@ -332,3 +332,75 @@ def test_petugas_login_shows_anggota_navigation(isolated_db: Path):
     anggota_res = client.get("/auth/anggota")
     assert anggota_res.status_code == 200
     assert "Manajemen Data Anggota" in anggota_res.text
+
+
+# =====================================================================
+# 4. Cover URL, 100+ Catalog, Standalone Auth & Turso Adapter Tests
+# =====================================================================
+
+
+def test_catalog_has_100_plus_books_with_cover_url(isolated_db: Path):
+    client = TestClient(app)
+
+    with database.get_connection() as conn:
+        count = conn.execute("SELECT COUNT(*) AS total FROM books").fetchone()["total"]
+        covered = conn.execute(
+            "SELECT COUNT(*) AS total FROM books WHERE cover_url IS NOT NULL AND cover_url != ''"
+        ).fetchone()["total"]
+    assert count >= 100
+    assert covered >= 100
+
+    # Katalog & detail menampilkan cover image dengan onerror fallback
+    catalog_res = client.get("/katalog")
+    assert catalog_res.status_code == 200
+    assert 'onerror="spCoverFallback(this)"' in catalog_res.text
+    assert "covers.openlibrary.org" in catalog_res.text
+
+    detail_res = client.get("/katalog/1")
+    assert detail_res.status_code == 200
+    assert 'onerror="spCoverFallback(this)"' in detail_res.text
+
+    # API rekomendasi mengembalikan cover_url
+    sim_res = client.get("/api/recommendations/similar/1")
+    assert sim_res.status_code == 200
+    sim_data = sim_res.json()
+    assert "cover_url" in sim_data["source_book"]
+    assert all("cover_url" in item and item["cover_url"] for item in sim_data["recommendations"])
+
+
+def test_standalone_login_and_register_pages_detached_from_dashboard(isolated_db: Path):
+    client = TestClient(app)
+
+    login_res = client.get("/auth/login")
+    assert login_res.status_code == 200
+    assert 'id="app-sidebar"' not in login_res.text
+    assert 'class="sp-topbar' not in login_res.text
+    assert 'action="/auth/login"' in login_res.text
+    assert 'name="email"' in login_res.text
+    assert 'name="password"' in login_res.text
+    assert "INDX·SP" in login_res.text
+    assert 'href="/"' in login_res.text
+    assert 'href="/katalog"' in login_res.text
+
+    reg_res = client.get("/auth/register")
+    assert reg_res.status_code == 200
+    assert 'id="app-sidebar"' not in reg_res.text
+    assert 'class="sp-topbar' not in reg_res.text
+    assert 'action="/auth/register"' in reg_res.text
+    assert 'name="name"' in reg_res.text
+    assert 'name="confirm_password"' in reg_res.text
+    assert "INDX·SP" in reg_res.text
+
+
+def test_turso_row_and_pytest_fallback(isolated_db: Path):
+    # Even if .env defines Turso vars, isolated_db overrides DATABASE_PATH -> local SQLite
+    assert database.is_turso_enabled() is False
+
+    row = database.TursoRow(["id", "title"], [42, "Clean Code"])
+    assert row["id"] == 42
+    assert row["title"] == "Clean Code"
+    assert row[0] == 42
+    assert row[1] == "Clean Code"
+    assert dict(row) == {"id": 42, "title": "Clean Code"}
+    assert row.values() == (42, "Clean Code")
+

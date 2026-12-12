@@ -7,6 +7,32 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=glass1">
+  <script>
+    window.spBuildMonogramSvg = function (title, category) {
+      const cleanTitle = String(title || 'SP').trim();
+      const words = cleanTitle.split(/\s+/).filter(Boolean);
+      const initials = words.length >= 2
+        ? (words[0][0] + words[1][0]).toUpperCase()
+        : cleanTitle.slice(0, 2).toUpperCase();
+      const safeInit = initials.replace(/[^A-Z0-9]/g, '') || 'SP';
+      const safeCat = String(category || 'KOLEKSI').slice(0, 18).replace(/[&<>'"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">`
+        + `<rect width="200" height="300" fill="#f1ece3"/>`
+        + `<rect x="0" y="0" width="12" height="300" fill="#006b54"/>`
+        + `<rect x="24" y="20" width="156" height="260" rx="6" fill="none" stroke="#006b54" stroke-opacity="0.24" stroke-width="1.5"/>`
+        + `<text x="102" y="54" text-anchor="middle" font-family="monospace" font-size="11" fill="#5e554a" letter-spacing="2">INDX·SP</text>`
+        + `<line x1="76" y1="68" x2="128" y2="68" stroke="#006b54" stroke-width="1.5"/>`
+        + `<text x="102" y="168" text-anchor="middle" font-family="Georgia,serif" font-size="64" fill="#1f1b16">${safeInit}</text>`
+        + `<text x="102" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#005240">${safeCat}</text>`
+        + `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    window.spCoverFallback = function (img) {
+      if (!img) return;
+      img.onerror = null;
+      img.src = window.spBuildMonogramSvg(img.dataset.title || img.alt, img.dataset.category || '');
+    };
+  </script>
 </head>
 <body class="min-h-screen antialiased">
   <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
@@ -234,13 +260,28 @@
                     </div>
 
                     <div class="sp-monograph-header mt-4 bg-[var(--sp-surface)]">
-                      <p class="text-xs text-[var(--sp-muted)]">Koleksi acuan terpopuler</p>
-                      <h2 class="mt-1 text-lg font-medium text-[var(--sp-ink)]">
-                        <a href="/katalog/{{ featured_book.id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
-                          {{ featured_book.title }}
+                      <div class="flex items-start gap-4">
+                        <a href="/katalog/{{ featured_book.id }}" class="block w-16 shrink-0 overflow-hidden rounded-md border border-[var(--sp-line)] bg-[var(--sp-surface-raised)] shadow-sm">
+                          <img
+                            src="{{ featured_book.cover_url or 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23f1ece3%22/%3E%3Crect%20width%3D%2212%22%20height%3D%22300%22%20fill%3D%22%23006b54%22/%3E%3Ctext%20x%3D%22102%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2252%22%20fill%3D%22%231f1b16%22%3ESP%3C/text%3E%3C/svg%3E' }}"
+                            alt="Sampul {{ featured_book.title }}"
+                            loading="lazy"
+                            data-title="{{ featured_book.title }}"
+                            data-category="{{ featured_book.category }}"
+                            onerror="spCoverFallback(this)"
+                            class="aspect-[2/3] w-full object-cover"
+                          >
                         </a>
-                      </h2>
-                      <p class="mt-1 text-sm text-[var(--sp-secondary)]">{{ featured_book.author }}</p>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-xs text-[var(--sp-muted)]">Koleksi acuan terpopuler</p>
+                          <h2 class="mt-1 text-lg font-medium leading-snug text-[var(--sp-ink)]">
+                            <a href="/katalog/{{ featured_book.id }}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">
+                              {{ featured_book.title }}
+                            </a>
+                          </h2>
+                          <p class="mt-1 truncate text-sm text-[var(--sp-secondary)]">{{ featured_book.author }}</p>
+                        </div>
+                      </div>
                     </div>
 
                     {% if specimen_matches is defined and specimen_matches %}
@@ -250,12 +291,23 @@
                         <span class="font-mono-tabular">Skor kemiripan</span>
                       </div>
                       {% for match in specimen_matches %}
-                      <a href="/katalog/{{ match.book_id }}" class="flex items-center justify-between gap-4 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface)] px-3 py-2.5 no-underline hover:border-[var(--sp-line-strong)]">
+                      <a href="/katalog/{{ match.book_id }}" class="flex items-center justify-between gap-3 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface)] px-3 py-2.5 no-underline hover:border-[var(--sp-line-strong)]">
+                        <div class="w-9 shrink-0 overflow-hidden rounded border border-[var(--sp-line)] bg-[var(--sp-surface-raised)]">
+                          <img
+                            src="{{ match.cover_url or 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Crect%20width%3D%22200%22%20height%3D%22300%22%20fill%3D%22%23f1ece3%22/%3E%3Crect%20width%3D%2212%22%20height%3D%22300%22%20fill%3D%22%23006b54%22/%3E%3Ctext%20x%3D%22102%22%20y%3D%22162%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2252%22%20fill%3D%22%231f1b16%22%3ESP%3C/text%3E%3C/svg%3E' }}"
+                            alt="Sampul {{ match.title }}"
+                            loading="lazy"
+                            data-title="{{ match.title }}"
+                            data-category="{{ match.category }}"
+                            onerror="spCoverFallback(this)"
+                            class="aspect-[2/3] w-full object-cover"
+                          >
+                        </div>
                         <div class="min-w-0 flex-1">
                           <p class="truncate text-sm font-medium text-[var(--sp-ink)]">{{ match.title }}</p>
                           <p class="truncate text-xs text-[var(--sp-muted)]">{{ match.author }} · {{ match.category }}</p>
                         </div>
-                        <div class="w-28 shrink-0 text-right">
+                        <div class="w-24 shrink-0 text-right">
                           <span class="font-mono-tabular text-xs font-medium text-[var(--sp-accent-ink)]">{{ "%.1f"|format(match.score_percent|float) }}%</span>
                           <div class="score-bar mt-1" aria-hidden="true">
                             <span style="width: {{ [match.score_percent, 100]|min }}%"></span>
@@ -361,7 +413,7 @@
       <footer class="border-t border-[var(--sp-line)] px-6 py-4 text-xs text-[var(--sp-muted)] lg:px-8">
         <div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <p class="text-[var(--sp-secondary)]">SmartPustaka · Sistem katalog, sirkulasi, dan rekomendasi perpustakaan</p>
-          <p class="font-mono-tabular">FastAPI · SQLite · TF-IDF Cosine</p>
+          <p class="font-mono-tabular">FastAPI · Turso / SQLite · TF-IDF Cosine</p>
         </div>
       </footer>
     </div>

@@ -1,0 +1,962 @@
+[
+  {
+    "title": "An introduction to computer science",
+    "author": "Jean-Paul Tremblay",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"An introduction to computer science\" karya Jean-Paul Tremblay (terbitan pertama 1979) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer algorithms, Computer programming, Algorithmes, Programmation des ordinateurs, Automatic Data Processing. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/4141467-M.jpg"
+  },
+  {
+    "title": "Invitation to Computer Science",
+    "author": "G. Michael Schneider",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Invitation to Computer Science\" karya G. Michael Schneider (terbitan pertama 1995) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer science, General Theory of Computing, Computers - General Information, Computers, Programming Languages - C++. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/8524066-M.jpg"
+  },
+  {
+    "title": "Algorithms + data structures=programs",
+    "author": "Niklaus Wirth",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Algorithms + data structures=programs\" karya Niklaus Wirth (terbitan pertama 1976) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer programming, Computer algorithms, Algorithms, Electronic digital computers, Computers. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/4482007-M.jpg"
+  },
+  {
+    "title": "Data structures and algorithm analysis in C",
+    "author": "Mark Allen Weiss",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Data structures and algorithm analysis in C\" karya Mark Allen Weiss (terbitan pertama 1993) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer algorithms, Programozási nyelv, Data structures, C++, Computers &amp; the internet. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/193887-M.jpg"
+  },
+  {
+    "title": "Data structures & algorithms in Java",
+    "author": "Robert Lafore",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Data structures & algorithms in Java\" karya Robert Lafore (terbitan pertama 2003) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer algorithms, Computer Technology, Nonfiction, Computer algorithms., Algorithms. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/410889-M.jpg"
+  },
+  {
+    "title": "Discrete mathematical structures with applications to computer science",
+    "author": "Jean-Paul Tremblay",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Discrete mathematical structures with applications to computer science\" karya Jean-Paul Tremblay (terbitan pertama 1975) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Machine theory, Mathematics, Electronic data processing. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/4471024-M.jpg"
+  },
+  {
+    "title": "C How to Program",
+    "author": "Paul J. Deitel",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"C How to Program\" karya Paul J. Deitel (terbitan pertama 2007) merupakan rujukan kategori Ilmu Komputer. Welcome to C—one of the world’s most senior computer programming languages and, according to the Tiobe Index, the world’s most popular.1 You’re probably famil- iar with many of the powerful tasks computers perform.... Topik kunci yang dibahas mencakup Network programming, Java, Mathematics. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/11603839-M.jpg"
+  },
+  {
+    "title": "A first course in computational physics and object-oriented programming with C++",
+    "author": "David Yevick",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"A first course in computational physics and object-oriented programming with C++\" karya David Yevick (terbitan pertama 2005) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Science, Numerical analysis, Data processing. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/357987-M.jpg"
+  },
+  {
+    "title": "Systems programming",
+    "author": "John J. Donovan",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Systems programming\" karya John J. Donovan (terbitan pertama 1972) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computers, Computer programming. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9547954-M.jpg"
+  },
+  {
+    "title": "Foundations of computer science",
+    "author": "Behrouz A. Forouzan",
+    "category": "Ilmu Komputer",
+    "synopsis": "\"Foundations of computer science\" karya Behrouz A. Forouzan (terbitan pertama 2002) merupakan rujukan kategori Ilmu Komputer. Topik kunci yang dibahas mencakup Computer science. Membahas fondasi ilmu komputer, struktur data, algoritma, pemrograman terstruktur, sistem operasi, dan komputasi modern untuk mahasiswa dan praktisi.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/363955-M.jpg"
+  },
+  {
+    "title": "Python machine learning",
+    "author": "Sebastian Raschka",
+    "category": "Data Science",
+    "synopsis": "\"Python machine learning\" karya Sebastian Raschka (terbitan pertama 2015) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Machine learning, Python, Neural networks, Natural language processing, Data processing. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/10144350-M.jpg"
+  },
+  {
+    "title": "Mathematics for Machine Learning",
+    "author": "Marc Peter Deisenroth",
+    "category": "Data Science",
+    "synopsis": "\"Mathematics for Machine Learning\" karya Marc Peter Deisenroth (terbitan pertama 2019) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup machine learning, mathematics, analytic geometry, matrix decompositions, vector calculus. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/10281784-M.jpg"
+  },
+  {
+    "title": "The Elements of Statistical Learning",
+    "author": "Trevor Hastie",
+    "category": "Data Science",
+    "synopsis": "\"The Elements of Statistical Learning\" karya Trevor Hastie (terbitan pertama 2001) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Database management, Statistics, Artificial intelligence, Biology, Data processing. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8643962-M.jpg"
+  },
+  {
+    "title": "Data mining",
+    "author": "I. H. Witten",
+    "category": "Data Science",
+    "synopsis": "\"Data mining\" karya I. H. Witten (terbitan pertama 1999) merupakan rujukan kategori Data Science. \"What is meant by \"\"structural patterns\"\"?\" Topik kunci yang dibahas mencakup Data mining, Artificial intelligence, Data capture & analysis, Databases & data structures, Disaster Recovery. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/7927842-M.jpg"
+  },
+  {
+    "title": "Data-Driven Science and Engineering",
+    "author": "Steven L. Brunton",
+    "category": "Data Science",
+    "synopsis": "\"Data-Driven Science and Engineering\" karya Steven L. Brunton (terbitan pertama 1900) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Engineering, data processing, Science, data processing, Mathematical analysis, Engineering, Data processing. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9382837-M.jpg"
+  },
+  {
+    "title": "Statistical and machine-learning data mining",
+    "author": "Bruce Ratner",
+    "category": "Data Science",
+    "synopsis": "\"Statistical and machine-learning data mining\" karya Bruce Ratner (terbitan pertama 2011) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Statistical methods, Database marketing, Data mining, Big data, Bases de données. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/13281327-M.jpg"
+  },
+  {
+    "title": "Big Data and Artificial Intelligence Technology Series Python Machine Learning",
+    "author": "翟锟，胡锋，周晓然",
+    "category": "Data Science",
+    "synopsis": "\"Big Data and Artificial Intelligence Technology Series Python Machine Learning\" karya 翟锟，胡锋，周晓然 (terbitan pertama 2019) merupakan rujukan kategori Data Science. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/10325457-M.jpg"
+  },
+  {
+    "title": "Machine learning for hackers",
+    "author": "Drew Conway",
+    "category": "Data Science",
+    "synopsis": "\"Machine learning for hackers\" karya Drew Conway (terbitan pertama 2012) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Computer algorithms, Electronic data processing, Automation, Machine learning, Algorithms. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7304855-M.jpg"
+  },
+  {
+    "title": "Data science from scratch",
+    "author": "Joel Grus",
+    "category": "Data Science",
+    "synopsis": "\"Data science from scratch\" karya Joel Grus (terbitan pertama 2015) merupakan rujukan kategori Data Science. Topik kunci yang dibahas mencakup Database management, Mathematics, Data mining, Bases de données, Gestion. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/12672936-M.jpg"
+  },
+  {
+    "title": "Kaggle Book",
+    "author": "Konrad Banachewicz",
+    "category": "Data Science",
+    "synopsis": "\"Kaggle Book\" karya Konrad Banachewicz (terbitan pertama 2022) merupakan rujukan kategori Data Science. Mengulas analisis data, pembelajaran mesin, pemodelan statistik, visualisasi data, ekstraksi fitur, serta kecerdasan buatan berbasis data.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/14703951-M.jpg"
+  },
+  {
+    "title": "Software Engineering",
+    "author": "Roger S. Pressman",
+    "category": "Teknologi",
+    "synopsis": "\"Software Engineering\" karya Roger S. Pressman (terbitan pertama 1982) merupakan rujukan kategori Teknologi. \"Have you ever noticed how the invention of one technology can have profound and unexpected effects on other seemingly unrelated technologies, on commercial enterprises, on people, and even on culture as a whole?\" Topik kunci yang dibahas mencakup Software engineering, Electronic digital computers, Programming, Programmatuurtechniek, Engenharia de programação. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/66176-M.jpg"
+  },
+  {
+    "title": "Advances in Computers, Volume 49 (Advances in Computers)",
+    "author": "Marvin V. Zelkowitz",
+    "category": "Teknologi",
+    "synopsis": "\"Advances in Computers, Volume 49 (Advances in Computers)\" karya Marvin V. Zelkowitz (terbitan pertama 1995) merupakan rujukan kategori Teknologi. Distributed computing helps improve application performance through multi-processing; reliability and availability through replication; scalability, extensibility, and portability through modularity; and cost... Topik kunci yang dibahas mencakup Computers, periodicals, Electronic data processing, Informatique, Computers, Ordinateurs. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/1094406-M.jpg"
+  },
+  {
+    "title": "Advances in distributed multimedia systems",
+    "author": "S. K. Chang",
+    "category": "Teknologi",
+    "synopsis": "\"Advances in distributed multimedia systems\" karya S. K. Chang (terbitan pertama 1999) merupakan rujukan kategori Teknologi. Recent advances in storage technologies have made the creation of multimedia databases both feasible and cost-effective. Topik kunci yang dibahas mencakup Multimedia systems, Distributed databases, Electronic data processing, Distributed processing. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/10058588-M.jpg"
+  },
+  {
+    "title": "Unix System Administration Handbook",
+    "author": "Evi Nemeth",
+    "category": "Teknologi",
+    "synopsis": "\"Unix System Administration Handbook\" karya Evi Nemeth (terbitan pertama 1989) merupakan rujukan kategori Teknologi. We've designed this book to occupy a specific niche in the vast ecosystem of man pages, blogs, magazines, books, and other reference materials that address the needs of UNIX and Linux system administrators. Topik kunci yang dibahas mencakup Computer Technology, Nonfiction, Programmation UNIX, Administration système. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7090300-M.jpg"
+  },
+  {
+    "title": "Implementing distributed systems with Java and CORBA",
+    "author": "Markus Aleksy",
+    "category": "Teknologi",
+    "synopsis": "\"Implementing distributed systems with Java and CORBA\" karya Markus Aleksy (terbitan pertama 2005) merupakan rujukan kategori Teknologi. Topik kunci yang dibahas mencakup Distributed databases, Computer science, Software engineering, Management information systems, Business Information Systems. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/8661783-M.jpg"
+  },
+  {
+    "title": "Distributed Applications and Interoperable Systems",
+    "author": "Jim Dowling",
+    "category": "Teknologi",
+    "synopsis": "\"Distributed Applications and Interoperable Systems\" karya Jim Dowling (terbitan pertama 2013) merupakan rujukan kategori Teknologi. Topik kunci yang dibahas mencakup Computer Communication Networks, Computer system performance, Computer science, System Performance and Evaluation, Application software. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8640193-M.jpg"
+  },
+  {
+    "title": "Managing the Testing Process",
+    "author": "Rex Black",
+    "category": "Teknologi",
+    "synopsis": "\"Managing the Testing Process\" karya Rex Black (terbitan pertama 1999) merupakan rujukan kategori Teknologi. Topik kunci yang dibahas mencakup Testing, Computers, Computer software, Testen, Software. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/461006-M.jpg"
+  },
+  {
+    "title": "iRODS primer",
+    "author": "Arcot Rajasekar",
+    "category": "Teknologi",
+    "synopsis": "\"iRODS primer\" karya Arcot Rajasekar (terbitan pertama 2010) merupakan rujukan kategori Teknologi. Topik kunci yang dibahas mencakup Database management, Distributed databases, IRODS, Computer programs, Electronic data processing. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8666118-M.jpg"
+  },
+  {
+    "title": "Architectural issues of Web-enabled electronic business",
+    "author": "Nansi Shi",
+    "category": "Teknologi",
+    "synopsis": "\"Architectural issues of Web-enabled electronic business\" karya Nansi Shi (terbitan pertama 2002) merupakan rujukan kategori Teknologi. This chapter presents globalization aspects of electronic commerce, describes the key issues in each area, and then analyzes approaches that could be Used to address these issues. Topik kunci yang dibahas mencakup Computer network architectures, Business, Data processing, Electronic information resources, Business, data processing. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/5312198-M.jpg"
+  },
+  {
+    "title": "Distributed Computing and Networking",
+    "author": "Davide Frey",
+    "category": "Teknologi",
+    "synopsis": "\"Distributed Computing and Networking\" karya Davide Frey (terbitan pertama 2012) merupakan rujukan kategori Teknologi. Topik kunci yang dibahas mencakup Programming Techniques, Software engineering, Systems and Data Security, Algorithm Analysis and Problem Complexity, Computer Communication Networks. Panduan rekayasa perangkat lunak, arsitektur sistem terdistribusi, basis data, layanan API, cloud deployment, dan desain sistem informasi modern.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8640227-M.jpg"
+  },
+  {
+    "title": "Calculus",
+    "author": "Tom M. Apostol",
+    "category": "Matematika",
+    "synopsis": "\"Calculus\" karya Tom M. Apostol (terbitan pertama 1961) merupakan rujukan kategori Matematika. The remarkable progress that has been made in science and technology during the last century is due in large part to the development of mathematics. Topik kunci yang dibahas mencakup Calculus, Matematiksel analiz, Algèbre linéaire, Mathematical analysis, Kalkulus. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/8577316-M.jpg"
+  },
+  {
+    "title": "Calculus, Early Transcendentals",
+    "author": "James Stewart",
+    "category": "Matematika",
+    "synopsis": "\"Calculus, Early Transcendentals\" karya James Stewart (terbitan pertama 1991) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Calculus, Textbooks, Transcendental functions, Cálculo, Libros de texto. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/4664805-M.jpg"
+  },
+  {
+    "title": "Mathematical Methods in the Physical Sciences",
+    "author": "Mary L. Boas",
+    "category": "Matematika",
+    "synopsis": "\"Mathematical Methods in the Physical Sciences\" karya Mary L. Boas (terbitan pertama 1966) merupakan rujukan kategori Matematika. As a simple example of many of the ideas involved in series, we are going to consider the geometric series. Topik kunci yang dibahas mencakup Textbooks, open_syllabus_project, Mathematics, Mathematics textbooks, Physical sciences. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/300475-M.jpg"
+  },
+  {
+    "title": "Linear algebra, calculus, and probability",
+    "author": "Lloyd S. Emerson",
+    "category": "Matematika",
+    "synopsis": "\"Linear algebra, calculus, and probability\" karya Lloyd S. Emerson (terbitan pertama 1971) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Calculus, Linear Algebras, Probabilities. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/15710309-M.jpg"
+  },
+  {
+    "title": "Spravochnik po matematike",
+    "author": "I. N. Bronshteĭn",
+    "category": "Matematika",
+    "synopsis": "\"Spravochnik po matematike\" karya I. N. Bronshteĭn (terbitan pertama 1985) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Mathematics, Handbooks, manuals, etc, Handbooks, manuals, Mathematics for scientists & engineers, Reference. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/5304970-M.jpg"
+  },
+  {
+    "title": "Precalculus mathematics",
+    "author": "Max A. Sobel",
+    "category": "Matematika",
+    "synopsis": "\"Precalculus mathematics\" karya Max A. Sobel (terbitan pertama 1995) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Functions, Trigonometry, Algebra, Calculus. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9670925-M.jpg"
+  },
+  {
+    "title": "Mathematical handbook for scientists and engineers",
+    "author": "Granino Arthur Korn",
+    "category": "Matematika",
+    "synopsis": "\"Mathematical handbook for scientists and engineers\" karya Granino Arthur Korn (terbitan pertama 1961) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Handbooks, manuals, Mathematics, Engineering mathematics, Science, mathematics, Mathematics, handbooks, manuals, etc.. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/312971-M.jpg"
+  },
+  {
+    "title": "All the mathematics you missed",
+    "author": "Thomas A. Garrity",
+    "category": "Matematika",
+    "synopsis": "\"All the mathematics you missed\" karya Thomas A. Garrity (terbitan pertama 2002) merupakan rujukan kategori Matematika. Topik kunci yang dibahas mencakup Mathematics, Physique mathématique, Mathématiques, Lineaire algebra, Topologie. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/8616700-M.jpg"
+  },
+  {
+    "title": "Core-Plus Mathematics",
+    "author": "Christian R. Hirsch",
+    "category": "Matematika",
+    "synopsis": "\"Core-Plus Mathematics\" karya Christian R. Hirsch (terbitan pertama 2008) merupakan rujukan kategori Matematika. Menguraikan konsep matematika murni dan terapan meliputi kalkulus, aljabar linear, teori bilangan, probabilitas, dan penalaran logis formal.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/12800535-M.jpg"
+  },
+  {
+    "title": "Principles of Macroeconomics",
+    "author": "N. Gregory Mankiw",
+    "category": "Ekonomi",
+    "synopsis": "\"Principles of Macroeconomics\" karya N. Gregory Mankiw (terbitan pertama 1996) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Macroeconomics, open_syllabus_project, Textbooks, Macroéconomie, Macro-economie. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/5063349-M.jpg"
+  },
+  {
+    "title": "Global Macro Trading",
+    "author": "Greg Gliner",
+    "category": "Ekonomi",
+    "synopsis": "\"Global Macro Trading\" karya Greg Gliner (terbitan pertama 2014) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Macroeconomics, Finance, public, Marketing, International trade, Investments. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/9013207-M.jpg"
+  },
+  {
+    "title": "Dynamics of markets",
+    "author": "Joseph L. McCauley",
+    "category": "Ekonomi",
+    "synopsis": "\"Dynamics of markets\" karya Joseph L. McCauley (terbitan pertama 2004) merupakan rujukan kategori Ekonomi. The world is complicated and physics has made it appear relatively simple. Topik kunci yang dibahas mencakup Finance, Mathematical models, Statistical methods, Business mathematics, Markets. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/357752-M.jpg"
+  },
+  {
+    "title": "Foundations of International Macroeconomics",
+    "author": "Maurice Obstfeld",
+    "category": "Ekonomi",
+    "synopsis": "\"Foundations of International Macroeconomics\" karya Maurice Obstfeld (terbitan pertama 1996) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup International economic relations, Macroeconomics, Relations économiques internationales, Macroéconomie, Finances. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8746717-M.jpg"
+  },
+  {
+    "title": "The economics of poverty and discrimination",
+    "author": "Bradley R. Schiller",
+    "category": "Ekonomi",
+    "synopsis": "\"The economics of poverty and discrimination\" karya Bradley R. Schiller (terbitan pertama 1972) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Discrimination, Domestic Economic assistance, Economic assistance, Domestic, Poor, Poverty. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/81358-M.jpg"
+  },
+  {
+    "title": "Emerging markets",
+    "author": "M. Ayhan Kose",
+    "category": "Ekonomi",
+    "synopsis": "\"Emerging markets\" karya M. Ayhan Kose (terbitan pertama 2010) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Business cycles, International finance, Financial crises, Investments, International economic relations. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/13150883-M.jpg"
+  },
+  {
+    "title": "A TOUR OF THE WORLD",
+    "author": "Malik Mansab Khan",
+    "category": "Ekonomi",
+    "synopsis": "\"A TOUR OF THE WORLD\" karya Malik Mansab Khan (terbitan pertama 2025) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Political Geography, Global Politics, Geopolitics, International Relations, Political Divisions. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/14856377-M.jpg"
+  },
+  {
+    "title": "Economics",
+    "author": "Arthur O'Sullivan",
+    "category": "Ekonomi",
+    "synopsis": "\"Economics\" karya Arthur O'Sullivan (terbitan pertama 2002) merupakan rujukan kategori Ekonomi. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7269941-M.jpg"
+  },
+  {
+    "title": "Macroeconomics",
+    "author": "Robert B. Ekelund Jr.",
+    "category": "Ekonomi",
+    "synopsis": "\"Macroeconomics\" karya Robert B. Ekelund Jr. (terbitan pertama 2006) merupakan rujukan kategori Ekonomi. Topik kunci yang dibahas mencakup Macroeconomics. Mengkaji teori ekonomi makro dan mikro, kebijakan moneter, pasar keuangan, pembangunan ekonomi, serta dinamika perdagangan global.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/11007712-M.jpg"
+  },
+  {
+    "title": "Tribal leadership",
+    "author": "David Logan",
+    "category": "Manajemen",
+    "synopsis": "\"Tribal leadership\" karya David Logan (terbitan pertama 2007) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Teams in the workplace, Leadership, Organizational behavior, Business, Management. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/5506671-M.jpg"
+  },
+  {
+    "title": "Strategic management",
+    "author": "Gregory G. Dess",
+    "category": "Manajemen",
+    "synopsis": "\"Strategic management\" karya Gregory G. Dess (terbitan pertama 1992) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Strategic planning, Case studies, Textbooks, Business strategy, Management & management techniques. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/12464587-M.jpg"
+  },
+  {
+    "title": "Reinventing leadership",
+    "author": "Warren G. Bennis",
+    "category": "Manajemen",
+    "synopsis": "\"Reinventing leadership\" karya Warren G. Bennis (terbitan pertama 1995) merupakan rujukan kategori Manajemen. Making the transition from the old style of leadership to the new one is a challenge for top management at every organization. Topik kunci yang dibahas mencakup Business administration, Leadership, Decentralization in management, Management, Hd57.7 .b465 1995. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7113641-M.jpg"
+  },
+  {
+    "title": "Managing cultural differences",
+    "author": "Philip R. Harris",
+    "category": "Manajemen",
+    "synopsis": "\"Managing cultural differences\" karya Philip R. Harris (terbitan pertama 1979) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Management, Acculturation, International business enterprises, Cross-cultural studies, Interkulturelles Management. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/670346-M.jpg"
+  },
+  {
+    "title": "The First 90 Days Proven Strategies For Getting Up To Speed Faster And Smarter",
+    "author": "Michael D. Watkins",
+    "category": "Manajemen",
+    "synopsis": "\"The First 90 Days Proven Strategies For Getting Up To Speed Faster And Smarter\" karya Michael D. Watkins (terbitan pertama 2013) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Executive ability, Leadership, Management, Strategic planning, Planning Techniques. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7627661-M.jpg"
+  },
+  {
+    "title": "Sport Management",
+    "author": "Russell Hoye",
+    "category": "Manajemen",
+    "synopsis": "\"Sport Management\" karya Russell Hoye (terbitan pertama 2007) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Sports administration. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/8722045-M.jpg"
+  },
+  {
+    "title": "Making business districts work",
+    "author": "Marvin D. Feit",
+    "category": "Manajemen",
+    "synopsis": "\"Making business districts work\" karya Marvin D. Feit (terbitan pertama 2006) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Urban renewal, Central business districts, Community development, Centres villes, Rénovation urbaine. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/1485833-M.jpg"
+  },
+  {
+    "title": "Managing for Change",
+    "author": "Ian Smillie",
+    "category": "Manajemen",
+    "synopsis": "\"Managing for Change\" karya Ian Smillie (terbitan pertama 2001) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Leadership, Non-governmental organizations, Case studies, Management, Organisations non gouvernementales. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/2050349-M.jpg"
+  },
+  {
+    "title": "Armstrong's handbook of management and leadership for HR",
+    "author": "Michael Armstrong",
+    "category": "Manajemen",
+    "synopsis": "\"Armstrong's handbook of management and leadership for HR\" karya Michael Armstrong (terbitan pertama 2016) merupakan rujukan kategori Manajemen. Topik kunci yang dibahas mencakup Leadership, Management, Handbooks, manuals, Personnel management. Berisi prinsip manajemen strategis, kepemimpinan organisasi, pengelolaan operasi, inovasi bisnis, dan pengambilan keputusan manajerial.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12658283-M.jpg"
+  },
+  {
+    "title": "Games People Play",
+    "author": "Eric Berne",
+    "category": "Psikologi",
+    "synopsis": "\"Games People Play\" karya Eric Berne (terbitan pertama 1964) merupakan rujukan kategori Psikologi. OBSERVATION of spontaneous social activity, most productively carried out in certain kinds of psychotherapy groups, reveals that from time to time people show noticeable changes in posture, viewpoint, voice,... Topik kunci yang dibahas mencakup Game theory, Interpersonal relations, Social interaction, Transactional analysis, Social Psychology. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/8281189-M.jpg"
+  },
+  {
+    "title": "Psychology",
+    "author": "Carole Wade",
+    "category": "Psikologi",
+    "synopsis": "\"Psychology\" karya Carole Wade (terbitan pertama 1987) merupakan rujukan kategori Psikologi. WHAT IS PSYCHOLOGY? Topik kunci yang dibahas mencakup Textbooks, Psychologie, Psychology, Psicologia, Detective and mystery stories. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/6807843-M.jpg"
+  },
+  {
+    "title": "Abnormal Psychology",
+    "author": "Irwin G. Sarason",
+    "category": "Psikologi",
+    "synopsis": "\"Abnormal Psychology\" karya Irwin G. Sarason (terbitan pertama 1969) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Psychopathology, Social Behavior Disorders, Psychopathologie, Textbooks, Psychology textbooks. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/85196-M.jpg"
+  },
+  {
+    "title": "Dark Psychology",
+    "author": "Modern Psychology Publishing",
+    "category": "Psikologi",
+    "synopsis": "\"Dark Psychology\" karya Modern Psychology Publishing (terbitan pertama 2017) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Psychology, Human behavior, Manipulation, Persuasion, Mind control. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13262384-M.jpg"
+  },
+  {
+    "title": "Management of organizational behavior",
+    "author": "Paul Hersey",
+    "category": "Psikologi",
+    "synopsis": "\"Management of organizational behavior\" karya Paul Hersey (terbitan pertama 1969) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Industrial Psychology, Leadership, Management, Organizational behavior, Personnel management. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/1102753-M.jpg"
+  },
+  {
+    "title": "Social psychology",
+    "author": "Robert A. Baron",
+    "category": "Psikologi",
+    "synopsis": "\"Social psychology\" karya Robert A. Baron (terbitan pertama 1977) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Psychologie sociale, Einführung, Sozialpsychologie, Social psychology, Sociale psychologie. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/137851-M.jpg"
+  },
+  {
+    "title": "The Laws of Human Nature",
+    "author": "Robert Greene",
+    "category": "Psikologi",
+    "synopsis": "\"The Laws of Human Nature\" karya Robert Greene (terbitan pertama 2018) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Self-control, Success, New York Times bestseller, Psychology. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/10170095-M.jpg"
+  },
+  {
+    "title": "Understanding human behavior",
+    "author": "James V. McConnell",
+    "category": "Psikologi",
+    "synopsis": "\"Understanding human behavior\" karya James V. McConnell (terbitan pertama 1974) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Behavior, Human behavior, Psychologie, Psychology. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/4212759-M.jpg"
+  },
+  {
+    "title": "Psychology of adjustment and human relationships",
+    "author": "James F. Calhoun",
+    "category": "Psikologi",
+    "synopsis": "\"Psychology of adjustment and human relationships\" karya James F. Calhoun (terbitan pertama 1978) merupakan rujukan kategori Psikologi. Topik kunci yang dibahas mencakup Humanistic psychology, Interpersonal relations, Psychological Adaptation. Menjelajahi psikologi kognitif, perilaku manusia, motivasi, kesehatan mental, pengambilan keputusan, serta perkembangan kepribadian.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/4091509-M.jpg"
+  },
+  {
+    "title": "History of the Decline and Fall of the Roman Empire Complete and Unabridged",
+    "author": "Edward Gibbon",
+    "category": "Sejarah",
+    "synopsis": "\"History of the Decline and Fall of the Roman Empire Complete and Unabridged\" karya Edward Gibbon (terbitan pertama 1776) merupakan rujukan kategori Sejarah. IN the second century of the Christian era, the Empire of Rome comprehended the fairest part of the earth, and the most civilised portion of mankind. Topik kunci yang dibahas mencakup 20 av. J., Open Library Staff Picks, Histoire, Ancient History, Historia. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/5978577-M.jpg"
+  },
+  {
+    "title": "Empire",
+    "author": "Niall Ferguson",
+    "category": "Sejarah",
+    "synopsis": "\"Empire\" karya Niall Ferguson (terbitan pertama 2003) merupakan rujukan kategori Sejarah. In December 1663 a Welshman called Henry Morgan sailed five hundred miles across the Caribbean to mount a spectacular raid on a Spanish outpost called Gran Grenada, to the north of Lago de Nicaragua. Topik kunci yang dibahas mencakup British colonies, Colonies, Imperialism, Overzeese expansie, History. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/106652-M.jpg"
+  },
+  {
+    "title": "World History",
+    "author": "Elisabeth Gaynor Ellis",
+    "category": "Sejarah",
+    "synopsis": "\"World History\" karya Elisabeth Gaynor Ellis (terbitan pertama 1999) merupakan rujukan kategori Sejarah. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/7275858-M.jpg"
+  },
+  {
+    "title": "Genghis Khan and the Making of the Modern World",
+    "author": "Jack Weatherford",
+    "category": "Sejarah",
+    "synopsis": "\"Genghis Khan and the Making of the Modern World\" karya Jack Weatherford (terbitan pertama 2004) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup Biography & Autobiography, History, Nonfiction, Mongols, Kings and rulers. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/390818-M.jpg"
+  },
+  {
+    "title": "Western Civilization",
+    "author": "Jackson J. Spielvogel",
+    "category": "Sejarah",
+    "synopsis": "\"Western Civilization\" karya Jackson J. Spielvogel (terbitan pertama 1900) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup Civilization, Western, History, Textbooks, Western Civilization, Problems, exercises. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/1274962-M.jpg"
+  },
+  {
+    "title": "Prentice Hall World History",
+    "author": "Elisabeth Gaynor Ellis",
+    "category": "Sejarah",
+    "synopsis": "\"Prentice Hall World History\" karya Elisabeth Gaynor Ellis (terbitan pertama 1996) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup World history, Social sciences, Civilization, History, Audio-visual aids. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/4960291-M.jpg"
+  },
+  {
+    "title": "A history of the modern Middle East",
+    "author": "William L. Cleveland",
+    "category": "Sejarah",
+    "synopsis": "\"A history of the modern Middle East\" karya William L. Cleveland (terbitan pertama 2008) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup History, Middle east, history, 1517-. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/12653233-M.jpg"
+  },
+  {
+    "title": "Worlds together, worlds apart",
+    "author": "Robert L. Tignor",
+    "category": "Sejarah",
+    "synopsis": "\"Worlds together, worlds apart\" karya Robert L. Tignor (terbitan pertama 2002) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup Medieval Civilization, Modern History, World history, Modern Civilization, History, study and teaching. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/4615138-M.jpg"
+  },
+  {
+    "title": "A history of the world in 100 objects",
+    "author": "Neil MacGregor",
+    "category": "Sejarah",
+    "synopsis": "\"A history of the world in 100 objects\" karya Neil MacGregor (terbitan pertama 2010) merupakan rujukan kategori Sejarah. Topik kunci yang dibahas mencakup World history, Voorwerpen, Wereld, Sources, Classical antiquities. Menelusuri perjalanan sejarah peradaban manusia, transformasi sosial politik, arsip peristiwa penting, dan dampaknya terhadap dunia modern.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/7258451-M.jpg"
+  },
+  {
+    "title": "First principles of philosophy",
+    "author": "Manly Palmer Hall",
+    "category": "Filsafat",
+    "synopsis": "\"First principles of philosophy\" karya Manly Palmer Hall (terbitan pertama 1942) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Ancient Philosophy, History, Metaphysics, Occultism, Philosophy. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/692154-M.jpg"
+  },
+  {
+    "title": "Philosophy -- A Text with Readings",
+    "author": "Manuel G. Velasquez",
+    "category": "Filsafat",
+    "synopsis": "\"Philosophy -- A Text with Readings\" karya Manuel G. Velasquez (terbitan pertama 1980) merupakan rujukan kategori Filsafat. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/12696281-M.jpg"
+  },
+  {
+    "title": "Philosophical Perspectives",
+    "author": "James E. Tomberlin",
+    "category": "Filsafat",
+    "synopsis": "\"Philosophical Perspectives\" karya James E. Tomberlin (terbitan pertama 1987) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Collected works, Theory of Knowledge, Philosophy, Philosophy of mind, Artificial intelligence. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/11024863-M.jpg"
+  },
+  {
+    "title": "Fundamentals of philosophy",
+    "author": "Stewart, David",
+    "category": "Filsafat",
+    "synopsis": "\"Fundamentals of philosophy\" karya Stewart, David (terbitan pertama 1982) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Introductions, Philosophy, Textbooks, Philosophy, introductions. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/82392-M.jpg"
+  },
+  {
+    "title": "30-Second Philosophies",
+    "author": "Stephen Law",
+    "category": "Filsafat",
+    "synopsis": "\"30-Second Philosophies\" karya Stephen Law (terbitan pertama 2009) merupakan rujukan kategori Filsafat. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/12868458-M.jpg"
+  },
+  {
+    "title": "Metaphysics and the Representational Fallacy",
+    "author": "Heather Dyke",
+    "category": "Filsafat",
+    "synopsis": "\"Metaphysics and the Representational Fallacy\" karya Heather Dyke (terbitan pertama 2007) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Metaphysics, Métaphysique, Sophismes. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/2415542-M.jpg"
+  },
+  {
+    "title": "Plato and a platypus walk into a bar--",
+    "author": "Thomas Cathcart",
+    "category": "Filsafat",
+    "synopsis": "\"Plato and a platypus walk into a bar--\" karya Thomas Cathcart (terbitan pertama 2008) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Philosophy, Humor, Nonfiction. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/7096446-M.jpg"
+  },
+  {
+    "title": "Philosophy 101",
+    "author": "Max Malikow",
+    "category": "Filsafat",
+    "synopsis": "\"Philosophy 101\" karya Max Malikow (terbitan pertama 2009) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Philosophy, Introductions, General, Philosophy, introductions. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/8705921-M.jpg"
+  },
+  {
+    "title": "The study of philosophy",
+    "author": "S. Morris Engel",
+    "category": "Filsafat",
+    "synopsis": "\"The study of philosophy\" karya S. Morris Engel (terbitan pertama 1981) merupakan rujukan kategori Filsafat. Topik kunci yang dibahas mencakup Introductions, Philosophy, Philosophy, study and teaching. Membahas pemikiran filsafat klasik dan kontemporer mengenai etika, epistemologi, logika kritis, kebebasan berpikir, dan makna eksistensi.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/717081-M.jpg"
+  },
+  {
+    "title": "Psychological Jurisprudence",
+    "author": "Bruce A. Arrigo",
+    "category": "Hukum",
+    "synopsis": "\"Psychological Jurisprudence\" karya Bruce A. Arrigo (terbitan pertama 2004) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Forensic psychology, Insanity, Psychological aspects, Jurisprudence, Crime. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/1493078-M.jpg"
+  },
+  {
+    "title": "Legal theory in the crucible of constitutional justice",
+    "author": "Rory O'Connell",
+    "category": "Hukum",
+    "synopsis": "\"Legal theory in the crucible of constitutional justice\" karya Rory O'Connell (terbitan pertama 2000) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Constitutional law, Law, Philosophy, General, Constitutional. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/5360901-M.jpg"
+  },
+  {
+    "title": "Justice and jurisprudence",
+    "author": "Brotherhood of Liberty.",
+    "category": "Hukum",
+    "synopsis": "\"Justice and jurisprudence\" karya Brotherhood of Liberty. (terbitan pertama 1969) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup United States, African Americans, United states, constitution, African americans, legal status, laws, etc., Constitutional amendments. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/12904136-M.jpg"
+  },
+  {
+    "title": "A sketch of English legal history",
+    "author": "Frederic William Maitland",
+    "category": "Hukum",
+    "synopsis": "\"A sketch of English legal history\" karya Frederic William Maitland (terbitan pertama 1915) merupakan rujukan kategori Hukum. Legal History. When we speak of a body of law, we use a metaphor so apt that it is hardly a metaphor. Topik kunci yang dibahas mencakup Law, History, Law, great britain, history, Droit. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/5926544-M.jpg"
+  },
+  {
+    "title": "Legal Order of the European Union",
+    "author": "Timothy Moorhead",
+    "category": "Hukum",
+    "synopsis": "\"Legal Order of the European Union\" karya Timothy Moorhead (terbitan pertama 2014) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Law, european union countries, Justice, administration of, Rule of law, Law, Administration of Justice. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/13151600-M.jpg"
+  },
+  {
+    "title": "The European Court and national courts-- doctrine and jurisprudence",
+    "author": "Anne-Marie Slaughter",
+    "category": "Hukum",
+    "synopsis": "\"The European Court and national courts-- doctrine and jurisprudence\" karya Anne-Marie Slaughter (terbitan pertama 1998) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Court of Justice of the European Communities, Administration of Justice, International and municipal law, Courts, Courts, europe. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/2105140-M.jpg"
+  },
+  {
+    "title": "Therapeutic jurisprudence and victim participation in justice",
+    "author": "Edna Erez",
+    "category": "Hukum",
+    "synopsis": "\"Therapeutic jurisprudence and victim participation in justice\" karya Edna Erez (terbitan pertama 2011) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Restorative justice, Law, Therapeutic jurisprudence, Psychological aspects, Jurisprudence. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/14309634-M.jpg"
+  },
+  {
+    "title": "Studies in law, politics, and society",
+    "author": "Austin Sarat",
+    "category": "Hukum",
+    "synopsis": "\"Studies in law, politics, and society\" karya Austin Sarat (terbitan pertama 2009) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Political sociology, Trials, Sociological jurisprudence, Jurisprudence, Law, political aspects. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/8724129-M.jpg"
+  },
+  {
+    "title": "Glanville Williams",
+    "author": "Glanville Williams",
+    "category": "Hukum",
+    "synopsis": "\"Glanville Williams\" karya Glanville Williams (terbitan pertama 2013) merupakan rujukan kategori Hukum. Topik kunci yang dibahas mencakup Law, Practice of law, Study and teaching, Droit, Pratique. Mengulas ilmu hukum, konstitusi, keadilan sosial, sistem peradilan, hak asasi manusia, dan tata kelola regulasi negara.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/12864887-M.jpg"
+  },
+  {
+    "title": "Contemporary Nutrition",
+    "author": "Gordon M. Wardlaw",
+    "category": "Kesehatan",
+    "synopsis": "\"Contemporary Nutrition\" karya Gordon M. Wardlaw (terbitan pertama 1992) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Nutrition, Food, Nutrition Physiology, Nutritional Requirements, Dietetics. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10679902-M.jpg"
+  },
+  {
+    "title": "Principles of internal medicine",
+    "author": "Tinsley Randolph Harrison",
+    "category": "Kesehatan",
+    "synopsis": "\"Principles of internal medicine\" karya Tinsley Randolph Harrison (terbitan pertama 1950) merupakan rujukan kategori Kesehatan. The practice of medicine combines both science and art. Topik kunci yang dibahas mencakup Internal medicine, Internal medicine,, Medicine, Practice, Handbooks, manuals. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/4945297-M.jpg"
+  },
+  {
+    "title": "Exercise physiology",
+    "author": "William D. McArdle",
+    "category": "Kesehatan",
+    "synopsis": "\"Exercise physiology\" karya William D. McArdle (terbitan pertama 1981) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Exercise, Nutrition, Nutritional Physiological Phenomena, Physiological aspects, Physiological aspects of Exercise. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/1337407-M.jpg"
+  },
+  {
+    "title": "Back To Eden",
+    "author": "Jethro Kloss",
+    "category": "Kesehatan",
+    "synopsis": "\"Back To Eden\" karya Jethro Kloss (terbitan pertama 1939) merupakan rujukan kategori Kesehatan. During my long years of experience along medical lines, I have worked out things that are of value to the human family. Topik kunci yang dibahas mencakup Herbs, Hydrotherapy, Medicinal plants, Natural Food, Natural foods. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/674047-M.jpg"
+  },
+  {
+    "title": "African holistic health",
+    "author": "Llaila O. Afrika",
+    "category": "Kesehatan",
+    "synopsis": "\"African holistic health\" karya Llaila O. Afrika (terbitan pertama 1989) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Holistic medicine. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/927697-M.jpg"
+  },
+  {
+    "title": "Prescription for nutritional healing",
+    "author": "James F. Balch",
+    "category": "Kesehatan",
+    "synopsis": "\"Prescription for nutritional healing\" karya James F. Balch (terbitan pertama 1990) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Nutrition, Diet therapy, Vitamin therapy, Herbs, Therapeutic use. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/4021092-M.jpg"
+  },
+  {
+    "title": "Edible medicinal and non-medicinal plants",
+    "author": "Lim Tong Kwee",
+    "category": "Kesehatan",
+    "synopsis": "\"Edible medicinal and non-medicinal plants\" karya Lim Tong Kwee (terbitan pertama 2012) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Vegetable Materia medica, Fruit, Identification, Medicinal plants, Composition. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/8641936-M.jpg"
+  },
+  {
+    "title": "The China Study",
+    "author": "T. Colin Campbell, PhD",
+    "category": "Kesehatan",
+    "synopsis": "\"The China Study\" karya T. Colin Campbell, PhD (terbitan pertama 2004) merupakan rujukan kategori Kesehatan. THE PUBLIC'S HUNGER for nutrition information never ceases to amaze me, even after devoting my entire working life to conducting experimental research into nutrition and health. Topik kunci yang dibahas mencakup Health & Fitness, Nonfiction, Nutrition, Nutritionally induced diseases, Methods. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7254516-M.jpg"
+  },
+  {
+    "title": "Health, safety, and nutrition for the young child",
+    "author": "Lynn R. Marotz",
+    "category": "Kesehatan",
+    "synopsis": "\"Health, safety, and nutrition for the young child\" karya Lynn R. Marotz (terbitan pertama 2012) merupakan rujukan kategori Kesehatan. Topik kunci yang dibahas mencakup Nutrition, Health and hygiene, Children, Prevention, Children's accidents. Memaparkan ilmu kedokteran, kesehatan masyarakat, anatomi, pencegahan penyakit, gizi klinis, dan praktik hidup sehat berbasis bukti ilmiah.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/9610136-M.jpg"
+  },
+  {
+    "title": "Physics for scientists and engineers",
+    "author": "Paul A. Tipler",
+    "category": "Teknik",
+    "synopsis": "\"Physics for scientists and engineers\" karya Paul A. Tipler (terbitan pertama 1990) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Physics, Textbooks, Natuurkunde, Physik, Physique. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/1855030-M.jpg"
+  },
+  {
+    "title": "Mechanical and electrical systems in buildings",
+    "author": "Richard R. Janis",
+    "category": "Teknik",
+    "synopsis": "\"Mechanical and electrical systems in buildings\" karya Richard R. Janis (terbitan pertama 2004) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Buildings, Electric equipment, Mechanical equipment, Construction technology, HVAC. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/82692-M.jpg"
+  },
+  {
+    "title": "Mechatronics",
+    "author": "W. Bolton",
+    "category": "Teknik",
+    "synopsis": "\"Mechatronics\" karya W. Bolton (terbitan pertama 1996) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Mechatronics, Mechanical engineering, Software engineering, Electronic control, Automatic control. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/86712-M.jpg"
+  },
+  {
+    "title": "Electrical Mechanical Engineering",
+    "author": "David Baker",
+    "category": "Teknik",
+    "synopsis": "\"Electrical Mechanical Engineering\" karya David Baker (terbitan pertama 2022) merupakan rujukan kategori Teknik. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/15508350-M.jpg"
+  },
+  {
+    "title": "Mechanical and electrical equipment for buildings",
+    "author": "Walter T. Grondzik",
+    "category": "Teknik",
+    "synopsis": "\"Mechanical and electrical equipment for buildings\" karya Walter T. Grondzik (terbitan pertama 2009) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Mechanical equipment, Buildings, Environmental engineering, Electric equipment, Buildings, mechanical equipment. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8693079-M.jpg"
+  },
+  {
+    "title": "Memories of the Royal Electrical Mechanical Engineers WWII",
+    "author": "Sylvester Till",
+    "category": "Teknik",
+    "synopsis": "\"Memories of the Royal Electrical Mechanical Engineers WWII\" karya Sylvester Till (terbitan pertama 2007) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup World War, 1939-1945, British Personal narratives, Guerre mondiale, 1939-1945, Récits personnels britanniques, Great Britain. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/12876982-M.jpg"
+  },
+  {
+    "title": "Oxford English for Electrical and Mechanical Engineering",
+    "author": "Eric H. Glendinning",
+    "category": "Teknik",
+    "synopsis": "\"Oxford English for Electrical and Mechanical Engineering\" karya Eric H. Glendinning (terbitan pertama 1995) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Langage technique, Electric engineering, dictionaries, Mechanical engineering, dictionaries. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/2329342-M.jpg"
+  },
+  {
+    "title": "Mechanical and electrical systems in architecture, engineering, and construction",
+    "author": "Joseph B. Wujek",
+    "category": "Teknik",
+    "synopsis": "\"Mechanical and electrical systems in architecture, engineering, and construction\" karya Joseph B. Wujek (terbitan pertama 2010) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Buildings, Electric equipment, Mechanical equipment, Buildings, electric equipment, Buildings, mechanical equipment. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/9834465-M.jpg"
+  },
+  {
+    "title": "Automobile Mechanical And Electrical Systems",
+    "author": "Tom Denton",
+    "category": "Teknik",
+    "synopsis": "\"Automobile Mechanical And Electrical Systems\" karya Tom Denton (terbitan pertama 2011) merupakan rujukan kategori Teknik. Topik kunci yang dibahas mencakup Samochody, Konserwacja i naprawy, Automobiles, motors, Automobiles, electric equipment, Automobiles, maintenance and repair. Membahas prinsip rekayasa teknik, mekanika, sistem kelistrikan, material, robotika, serta perancangan infrastruktur dan manufaktur.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/7525644-M.jpg"
+  },
+  {
+    "title": "The War of the Worlds",
+    "author": "H. G. Wells",
+    "category": "Sastra",
+    "synopsis": "\"The War of the Worlds\" karya H. G. Wells merupakan rujukan kategori Sastra. NO ONE WOULD have believed in last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man's and yet as mortal as his own; that as men busied themselves... Topik kunci yang dibahas mencakup Imaginary wars and battles, Juvenile fiction, Space warfare, Science Fiction & Fantasy, Fiction. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/36314-M.jpg"
+  },
+  {
+    "title": "Brave New World",
+    "author": "Aldous Huxley",
+    "category": "Sastra",
+    "synopsis": "\"Brave New World\" karya Aldous Huxley (terbitan pertama 1932) merupakan rujukan kategori Sastra. Era un fuerte edificio de treinta y cuatro pisos. Topik kunci yang dibahas mencakup Utopias, Brainwashing, Moral and ethical aspects of Science, Fiction, Science and state. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8231823-M.jpg"
+  },
+  {
+    "title": "Hard Times",
+    "author": "Charles Dickens",
+    "category": "Sastra",
+    "synopsis": "\"Hard Times\" karya Charles Dickens (terbitan pertama 1854) merupakan rujukan kategori Sastra. NOW, what I want is, Facts. Topik kunci yang dibahas mencakup Fiction, Social problems, Utilitarianism, Education, Social life and customs. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/8236916-M.jpg"
+  },
+  {
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "category": "Sastra",
+    "synopsis": "\"Dracula\" karya Bram Stoker (terbitan pertama 1897) merupakan rujukan kategori Sastra. How these papers have been placed in sequence will be made manifest in the reading of them. Topik kunci yang dibahas mencakup English literature, Fiction, Horror, Horror stories, Horror tales. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12216503-M.jpg"
+  },
+  {
+    "title": "The Lost World",
+    "author": "Arthur Conan Doyle",
+    "category": "Sastra",
+    "synopsis": "\"The Lost World\" karya Arthur Conan Doyle (terbitan pertama 1900) merupakan rujukan kategori Sastra. MR. HUNGERTON, her father, really was the most tactless person upon earth-a fluffy, feathery, untidy cockatoo of a man, perfectly good-natured, but absolutely centred upon his own silly self. Topik kunci yang dibahas mencakup Adventure stories, Atlantis, Dinosaurs, Discovery and exploration, English Detective and mystery stories. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 6,
+    "cover_url": "https://covers.openlibrary.org/b/id/8231444-M.jpg"
+  },
+  {
+    "title": "Persuasion",
+    "author": "Jane Austen",
+    "category": "Sastra",
+    "synopsis": "\"Persuasion\" karya Jane Austen (terbitan pertama 1789) merupakan rujukan kategori Sastra. SIR WALTER ELLIOT, of Kellynch Hall, in Somersetshire, was a man who, for his own amusement, never took up any book but the Baronetage; there he found occupation for an idle hour, and consolation in a distressed one;... Topik kunci yang dibahas mencakup Fiction, Romance, Historical, Regency, Love stories, English, Moški in ženske, V leposlovju, Medosebni odnosi. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12824691-M.jpg"
+  },
+  {
+    "title": "The Magic World",
+    "author": "Edith Nesbit",
+    "category": "Sastra",
+    "synopsis": "\"The Magic World\" karya Edith Nesbit (terbitan pertama 1959) merupakan rujukan kategori Sastra. To have your hair cut is not painful, nor does it hurt to have your whiskers trimmed. Topik kunci yang dibahas mencakup Magic, Children's stories, English, Short stories, Fiction, Children's fiction. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/2970137-M.jpg"
+  },
+  {
+    "title": "Pollyanna",
+    "author": "Eleanor Hodgman Porter",
+    "category": "Sastra",
+    "synopsis": "\"Pollyanna\" karya Eleanor Hodgman Porter (terbitan pertama 1912) merupakan rujukan kategori Sastra. With a frown Miss Polly folded the letter and tucked it into its envelope. Topik kunci yang dibahas mencakup Aunts, Cheerfulness, Classic Literature, Conduct of life, Family. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 9,
+    "cover_url": "https://covers.openlibrary.org/b/id/902113-M.jpg"
+  },
+  {
+    "title": "Treasure Island",
+    "author": "Robert Louis Stevenson",
+    "category": "Sastra",
+    "synopsis": "\"Treasure Island\" karya Robert Louis Stevenson (terbitan pertama 1880) merupakan rujukan kategori Sastra. SQUIRE TRELAWNEY, le Dr Livesey et le reste de ces messieurs m'ayant demandé d'écrire tous les détails concernant l'île au trésor, du début à la fin, en ne conservant que les coordonnées de l'île, et ce uniquement... Topik kunci yang dibahas mencakup Fiction, Treasure-trove, Pirates, Treasure troves, Children's fiction. Karya sastra dan fiksi pilihan yang mengangkat tema kemanusiaan, konflik sosial, perjalanan batin tokoh, dan kekayaan bahasa naratif.",
+    "stock": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/13859660-M.jpg"
+  }
+]

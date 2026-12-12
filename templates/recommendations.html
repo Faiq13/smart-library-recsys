@@ -178,6 +178,10 @@ function renderResults(payload) {
       ? `<a href="/katalog/${encodeURIComponent(item.book_id)}" class="sp-btn-sm sp-btn-secondary">Detail buku</a>`
       : '';
 
+    const coverSrc = item.cover_url
+      ? escapeHtml(item.cover_url)
+      : window.spBuildMonogramSvg(item.title, item.category);
+
     return `
       <article class="sp-card sp-card-interactive flex flex-col justify-between p-5">
         <div>
@@ -190,9 +194,24 @@ function renderResults(payload) {
             ${stockHtml}
           </div>
 
-          <div class="mt-4">
-            <h3 class="text-base font-medium leading-snug text-[var(--sp-ink)]">${escapeHtml(item.title)}</h3>
-            <p class="mt-1 text-xs text-[var(--sp-secondary)]">${escapeHtml(item.author)}</p>
+          <div class="mt-4 flex items-start gap-4">
+            <a href="/katalog/${encodeURIComponent(item.book_id)}" class="block w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-raised)] shadow-sm sm:w-20">
+              <img
+                src="${coverSrc}"
+                alt="Sampul ${escapeHtml(item.title)}"
+                loading="lazy"
+                data-title="${escapeHtml(item.title)}"
+                data-category="${escapeHtml(item.category)}"
+                onerror="spCoverFallback(this)"
+                class="aspect-[2/3] w-full object-cover"
+              >
+            </a>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-base font-medium leading-snug text-[var(--sp-ink)]">
+                <a href="/katalog/${encodeURIComponent(item.book_id)}" class="text-[var(--sp-ink)] no-underline hover:text-[var(--sp-accent)]">${escapeHtml(item.title)}</a>
+              </h3>
+              <p class="mt-1 text-xs text-[var(--sp-secondary)]">${escapeHtml(item.author)}</p>
+            </div>
           </div>
 
           <!-- Meter Skor Kemiripan -->
