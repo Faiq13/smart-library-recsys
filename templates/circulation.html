@@ -83,6 +83,62 @@
     </div>
   </section>
 
+  {% if is_member_view %}
+  <!-- Mini Grafik Distribusi Kategori Bacaan Pribadi (Khusus Anggota) -->
+  {% set cat_chart = member_category_chart if member_category_chart is defined else {'labels': [], 'values': [], 'total': 0} %}
+  {% set cat_palette = ['#006b54', '#b78628', '#3b6e8c', '#8b5e3c', '#6b5b7b', '#5e7a65', '#c9c0b3'] %}
+  <section aria-labelledby="member-category-chart-title" class="sp-card p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--sp-line)] pb-4">
+      <div>
+        <h2 id="member-category-chart-title" class="text-base font-medium text-[var(--sp-ink)]">
+          Distribusi kategori bacaan pribadi
+        </h2>
+        <p class="mt-0.5 text-xs text-[var(--sp-secondary)]">
+          Proporsi kategori buku berdasarkan seluruh riwayat peminjaman Anda
+        </p>
+      </div>
+      <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">
+        {{ cat_chart.total }} riwayat · {{ cat_chart.labels|length }} kategori
+      </span>
+    </div>
+
+    {% if cat_chart.total > 0 %}
+    <div class="mt-5 grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+      <div class="mx-auto flex h-44 w-44 items-center justify-center md:col-span-4">
+        <canvas id="memberCategoryChart" aria-label="Grafik donat distribusi kategori bacaan pribadi"></canvas>
+      </div>
+      <div class="md:col-span-8">
+        <dl class="divide-y divide-[var(--sp-line)] border-y border-[var(--sp-line)] text-sm">
+          {% for cat_label in cat_chart.labels %}
+          {% set cat_count = cat_chart['values'][loop.index0] %}
+          {% set cat_pct = ((cat_count / cat_chart.total) * 100)|round(1) %}
+          {% set swatch = cat_palette[loop.index0 % cat_palette|length] %}
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <dt class="flex min-w-0 items-center gap-2.5 text-[var(--sp-ink)]">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background-color: {{ swatch }};" aria-hidden="true"></span>
+              <span class="truncate">{{ cat_label }}</span>
+            </dt>
+            <dd class="font-mono-tabular flex shrink-0 items-baseline gap-3 text-right text-xs">
+              <span class="font-medium text-[var(--sp-ink)]">{{ cat_count }} buku</span>
+              <span class="w-12 text-[var(--sp-muted)]">{{ "%.1f"|format(cat_pct|float) }}%</span>
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+    {% else %}
+    <div id="member-category-empty" class="mt-5 flex flex-col items-center justify-center rounded-lg border border-dashed border-[var(--sp-line-strong)] bg-[var(--sp-surface-subtle)] px-6 py-8 text-center">
+      <p class="text-sm font-medium text-[var(--sp-ink)]">Belum ada statistik kategori bacaan</p>
+      <p class="mt-1 max-w-md text-xs text-[var(--sp-secondary)]">
+        Riwayat peminjaman Anda masih kosong. Pinjam buku pertama Anda dari katalog agar proporsi kategori bacaan tampil di sini.
+      </p>
+      <a href="/katalog" class="sp-btn-sm sp-btn-secondary mt-4">Jelajahi katalog buku</a>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
   {% if not is_member_view %}
   <!-- Form Pengajuan Peminjaman Buku (Khusus Petugas & Pengelola, dengan Searchable Book Picker) -->
   <section aria-labelledby="form-pinjam-title" class="sp-card p-6">
@@ -240,7 +296,9 @@
             <th scope="col">Dikembalikan</th>
             <th scope="col">Status</th>
             <th scope="col" class="text-right">Denda</th>
-            {% if not is_member_view %}
+            {% if is_member_view %}
+            <th scope="col" class="text-right">Bukti Pinjam</th>
+            {% else %}
             <th scope="col" class="text-right">Tindakan</th>
             {% endif %}
           </tr>
@@ -317,7 +375,33 @@
                 {% endif %}
               </td>
 
-              {% if not is_member_view %}
+              {% if is_member_view %}
+              <td class="whitespace-nowrap text-right">
+                {% if trx.status in ('menunggu', 'dipinjam') %}
+                <div class="inline-flex items-center justify-end gap-2.5">
+                  <div
+                    class="sp-qr-mini flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--sp-line-strong)] bg-white p-1"
+                    data-qr-code="SP-TRX-{{ trx.id }}"
+                    title="QR SP-TRX-{{ trx.id }}"
+                    aria-label="QR Code SP-TRX-{{ trx.id }}"
+                  ></div>
+                  <button
+                    type="button"
+                    class="sp-qr-open-btn sp-btn-sm sp-btn-secondary"
+                    data-qr-code="SP-TRX-{{ trx.id }}"
+                    data-trx-id="{{ trx.id }}"
+                    data-book-title="{{ trx.book_title }}"
+                    data-status="{{ trx.status }}"
+                    data-due-date="{{ trx.due_date }}"
+                  >
+                    Lihat QR Bukti Pinjam
+                  </button>
+                </div>
+                {% else %}
+                <span class="text-xs text-[var(--sp-muted)]">-</span>
+                {% endif %}
+              </td>
+              {% else %}
               <td class="whitespace-nowrap text-right">
                 {% if trx.status == 'menunggu' %}
                   <div class="inline-flex items-center justify-end gap-1.5">
@@ -353,13 +437,13 @@
             </tr>
             {% endfor %}
             <tr id="circulation-no-match" class="hidden">
-              <td colspan="{% if is_member_view %}6{% else %}8{% endif %}" class="py-10 text-center text-sm text-[var(--sp-muted)]">
+              <td colspan="{% if is_member_view %}7{% else %}8{% endif %}" class="py-10 text-center text-sm text-[var(--sp-muted)]">
                 Tidak ada transaksi yang cocok dengan kata kunci pencarian
               </td>
             </tr>
           {% else %}
             <tr>
-              <td colspan="{% if is_member_view %}6{% else %}8{% endif %}" class="py-12 text-center text-sm text-[var(--sp-muted)]">
+              <td colspan="{% if is_member_view %}7{% else %}8{% endif %}" class="py-12 text-center text-sm text-[var(--sp-muted)]">
                 {% if is_member_view %}Anda belum memiliki riwayat peminjaman pada status ini.{% else %}Belum ada transaksi sirkulasi pada saringan status ini.{% endif %}
               </td>
             </tr>
@@ -369,6 +453,62 @@
     </div>
   </section>
 </div>
+
+{% if is_member_view %}
+<!-- Modal QR Bukti Peminjaman (Khusus Anggota) -->
+<div
+  id="sp-qr-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="sp-qr-modal-title"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4"
+>
+  <div class="w-full max-w-sm rounded-xl border border-[var(--sp-line-strong)] bg-[var(--sp-surface)] p-6 shadow-2xl">
+    <div class="flex items-start justify-between gap-3 border-b border-[var(--sp-line)] pb-3">
+      <div>
+        <span class="sp-call-no">Bukti transaksi sirkulasi</span>
+        <h3 id="sp-qr-modal-title" class="mt-1 text-base font-medium text-[var(--sp-ink)]">QR Bukti Pinjam</h3>
+      </div>
+      <button
+        type="button"
+        id="sp-qr-modal-close"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--sp-secondary)] hover:bg-[var(--sp-surface-subtle)] hover:text-[var(--sp-ink)]"
+        aria-label="Tutup modal QR"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-5 flex flex-col items-center text-center">
+      <div
+        id="sp-qr-modal-canvas"
+        class="flex h-52 w-52 items-center justify-center rounded-xl border border-[var(--sp-line-strong)] bg-white p-3"
+      ></div>
+      <p id="sp-qr-modal-code" class="font-mono-tabular mt-3 rounded-md bg-[var(--sp-surface-subtle)] px-3 py-1 text-sm font-medium text-[var(--sp-ink)]"></p>
+      <p id="sp-qr-modal-book" class="mt-2 text-sm font-medium text-[var(--sp-ink)]"></p>
+      <p id="sp-qr-modal-meta" class="mt-1 text-xs text-[var(--sp-secondary)]"></p>
+      <p class="mt-3 text-xs text-[var(--sp-muted)]">
+        Tunjukkan kode QR ini kepada petugas saat verifikasi pengambilan atau pengembalian buku.
+      </p>
+    </div>
+
+    <div class="mt-5">
+      <button type="button" id="sp-qr-modal-done" class="sp-btn-sm sp-btn-primary w-full">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js & QRCode.js via CDN (Khusus Anggota) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script id="member-category-chart-data" type="application/json">
+  {{ member_category_chart | tojson }}
+</script>
+{% endif %}
 
 <script>
   (function () {
@@ -476,4 +616,149 @@
     }
   })();
 </script>
+{% if is_member_view %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // 1. Render QR Code mini otomatis pada setiap transaksi 'menunggu' / 'dipinjam'
+    const miniQrNodes = document.querySelectorAll(".sp-qr-mini[data-qr-code]");
+    miniQrNodes.forEach(function (node) {
+      const code = node.dataset.qrCode || "";
+      if (!code) return;
+      if (typeof window.QRCode === "function") {
+        node.innerHTML = "";
+        new window.QRCode(node, {
+          text: code,
+          width: 36,
+          height: 36,
+          colorDark: "#1f1b16",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        node.textContent = "QR";
+        node.classList.add("font-mono-tabular", "text-[10px]", "text-[var(--sp-muted)]");
+      }
+    });
+
+    // 2. Modal QR Bukti Pinjam
+    const modal = document.getElementById("sp-qr-modal");
+    const modalCanvas = document.getElementById("sp-qr-modal-canvas");
+    const modalCode = document.getElementById("sp-qr-modal-code");
+    const modalBook = document.getElementById("sp-qr-modal-book");
+    const modalMeta = document.getElementById("sp-qr-modal-meta");
+    const closeBtn = document.getElementById("sp-qr-modal-close");
+    const doneBtn = document.getElementById("sp-qr-modal-done");
+
+    function closeQrModal() {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openQrModal(btn) {
+      if (!modal || !modalCanvas) return;
+      const code = btn.dataset.qrCode || "";
+      const title = btn.dataset.bookTitle || "";
+      const status = btn.dataset.status || "";
+      const dueDate = btn.dataset.dueDate || "-";
+
+      modalCode.textContent = code;
+      modalBook.textContent = title;
+      modalMeta.textContent = "Status: " + (status === "dipinjam" ? "Sedang dipinjam" : "Menunggu verifikasi") + " · Jatuh tempo " + dueDate;
+      modalCanvas.innerHTML = "";
+
+      if (typeof window.QRCode === "function" && code) {
+        new window.QRCode(modalCanvas, {
+          text: code,
+          width: 184,
+          height: 184,
+          colorDark: "#1f1b16",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        const fallback = document.createElement("span");
+        fallback.className = "font-mono-tabular text-xs text-[var(--sp-muted)]";
+        fallback.textContent = code;
+        modalCanvas.appendChild(fallback);
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.querySelectorAll(".sp-qr-open-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openQrModal(this);
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closeQrModal);
+    if (doneBtn) doneBtn.addEventListener("click", closeQrModal);
+    if (modal) {
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeQrModal();
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeQrModal();
+    });
+
+    // 3. Mini Grafik Donat Distribusi Kategori Bacaan Pribadi (Chart.js)
+    const chartDataEl = document.getElementById("member-category-chart-data");
+    const chartCanvas = document.getElementById("memberCategoryChart");
+    if (chartDataEl && chartCanvas && window.Chart) {
+      let payload = { labels: [], values: [], total: 0 };
+      try {
+        payload = JSON.parse(chartDataEl.textContent);
+      } catch (_) {}
+
+      if (payload.total > 0 && payload.labels.length > 0) {
+        const palette = ["#006b54", "#b78628", "#3b6e8c", "#8b5e3c", "#6b5b7b", "#5e7a65", "#c9c0b3"];
+        const bgColors = payload.labels.map(function (_, idx) {
+          return palette[idx % palette.length];
+        });
+
+        new window.Chart(chartCanvas, {
+          type: "doughnut",
+          data: {
+            labels: payload.labels,
+            datasets: [
+              {
+                data: payload.values,
+                backgroundColor: bgColors,
+                borderColor: "#ffffff",
+                borderWidth: 2,
+                hoverOffset: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: "62%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#1f1b16",
+                titleFont: { family: "'Instrument Sans', system-ui, sans-serif", size: 12, weight: "500" },
+                bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
+                padding: 10,
+                cornerRadius: 6,
+                callbacks: {
+                  label: function (ctx) {
+                    const count = ctx.parsed || 0;
+                    const pct = payload.total > 0 ? ((count / payload.total) * 100).toFixed(1) : "0.0";
+                    return " " + count + " buku (" + pct + "%)";
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+  });
+</script>
+{% endif %}
 {% endblock %}

@@ -290,6 +290,20 @@ def circulation_page(
                 """,
                 (member_uid,),
             ).fetchall()
+
+            category_rows = connection.execute(
+                """
+                SELECT
+                    bk.category AS category,
+                    COUNT(*) AS total
+                FROM borrowings b
+                INNER JOIN books bk ON b.book_id = bk.id
+                WHERE b.user_id = ?
+                GROUP BY bk.category
+                ORDER BY total DESC, bk.category ASC
+                """,
+                (member_uid,),
+            ).fetchall()
         else:
             all_rows = connection.execute(
                 """
@@ -302,6 +316,13 @@ def circulation_page(
                 FROM borrowings
                 """
             ).fetchall()
+            category_rows = []
+
+    member_category_chart = {
+        "labels": [row["category"] for row in category_rows],
+        "values": [int(row["total"]) for row in category_rows],
+        "total": sum(int(row["total"]) for row in category_rows),
+    }
 
     stats = {
         "menunggu": 0,
@@ -357,6 +378,7 @@ def circulation_page(
             "available_books": available_books,
             "transactions": transactions,
             "stats": stats,
+            "member_category_chart": member_category_chart,
             "active_filter": active_filter,
             "loan_duration_days": LOAN_DURATION_DAYS,
             "fine_per_day": FINE_PER_DAY,
