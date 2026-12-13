@@ -59,7 +59,7 @@
         </div>
 
         <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
-          FR·02 · Lembar inventaris pustaka
+          Lembar Koleksi Pustaka
         </p>
       </div>
 
@@ -94,18 +94,24 @@
         </div>
 
         <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--sp-line)] pt-5">
-          {% if book['stock'] > 0 %}
-          <button
-            type="button"
-            onclick="spBorrowBook(this, {{ book['id'] }})"
-            class="sp-btn sp-btn-primary"
-          >
-            Pinjam Buku
-          </button>
+          {% if is_authenticated %}
+            {% if book['stock'] > 0 %}
+            <button
+              type="button"
+              onclick="spBorrowBook(this, {{ book['id'] }})"
+              class="sp-btn sp-btn-primary"
+            >
+              Pinjam Buku
+            </button>
+            {% else %}
+            <button type="button" disabled class="sp-btn sp-btn-secondary opacity-50">
+              Stok Habis
+            </button>
+            {% endif %}
           {% else %}
-          <button type="button" disabled class="sp-btn sp-btn-secondary opacity-50">
-            Stok Habis
-          </button>
+            <a href="/auth/login" class="sp-btn sp-btn-primary">
+              Masuk untuk Meminjam
+            </a>
           {% endif %}
           <a href="/katalog" class="sp-btn sp-btn-secondary">
             Kembali ke katalog
@@ -115,22 +121,24 @@
     </div>
   </section>
 
-  <!-- Bagian Rekomendasi Buku Serupa (FR-04) -->
+  <!-- Bagian Rekomendasi Buku Serupa -->
   <section aria-labelledby="similar-books-heading" class="space-y-5">
     <div class="flex flex-col justify-between gap-2 border-b border-[var(--sp-line)] pb-4 sm:flex-row sm:items-end">
       <div>
-        <span class="sp-call-no">FR·04 · Kemiripan konten</span>
+        <span class="sp-call-no">Rekomendasi Terkait</span>
         <h2 id="similar-books-heading" class="mt-2 text-xl font-medium text-[var(--sp-ink)]">
           Buku Serupa
         </h2>
         <p class="mt-1 text-sm text-[var(--sp-secondary)]">
-          Koleksi dengan kedekatan kosakata TF-IDF tertinggi pada kategori, judul, dan sinopsis
+          Koleksi dengan topik dan bahasan yang paling dekat dengan buku ini
         </p>
       </div>
 
+      {% if is_authenticated %}
       <a href="/rekomendasi" class="sp-btn-sm sp-btn-secondary w-fit">
-        Buka simulator rekomendasi
+        Lihat rekomendasi lainnya
       </a>
+      {% endif %}
     </div>
 
     {% if recommendation_error %}
@@ -203,18 +211,24 @@
         </div>
 
         <div class="mt-4 flex items-center gap-2 border-t border-[var(--sp-line)] pt-3">
-          {% if item['stock'] > 0 %}
-          <button
-            type="button"
-            onclick="spBorrowBook(this, {{ item['book_id'] }})"
-            class="sp-btn-sm sp-btn-primary flex-1"
-          >
-            Pinjam Buku
-          </button>
+          {% if is_authenticated %}
+            {% if item['stock'] > 0 %}
+            <button
+              type="button"
+              onclick="spBorrowBook(this, {{ item['book_id'] }})"
+              class="sp-btn-sm sp-btn-primary flex-1"
+            >
+              Pinjam Buku
+            </button>
+            {% else %}
+            <button type="button" disabled class="sp-btn-sm sp-btn-secondary flex-1 opacity-50">
+              Stok Habis
+            </button>
+            {% endif %}
           {% else %}
-          <button type="button" disabled class="sp-btn-sm sp-btn-secondary flex-1 opacity-50">
-            Stok Habis
-          </button>
+            <a href="/auth/login" class="sp-btn-sm sp-btn-primary flex-1">
+              Masuk untuk Meminjam
+            </a>
           {% endif %}
           <a href="/katalog/{{ item['book_id'] }}" class="sp-btn-sm sp-btn-secondary">
             Detail

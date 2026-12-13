@@ -1,4 +1,4 @@
-"""Circulation module (FR-03: Peminjaman & Pengembalian Buku) with RBAC & instant AJAX borrow."""
+"""Circulation module (Peminjaman & Pengembalian Buku) with RBAC & instant AJAX borrow."""
 
 from datetime import date, timedelta
 import os
@@ -18,6 +18,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 LOAN_DURATION_DAYS = 7
 FINE_PER_DAY = 2000  # Rp 2.000 per hari keterlambatan
+VALID_ROLES = {"anggota", "petugas", "pengelola"}
 
 router = APIRouter(tags=["Circulation"])
 sirkulasi_router = APIRouter(prefix="/sirkulasi")
@@ -184,6 +185,16 @@ def _wants_json(request: Request) -> bool:
     return "application/json" in accept or xrw == "xmlhttprequest"
 
 
+def _get_authenticated_session(request: Request) -> Optional[tuple[int, str, str]]:
+    """Return (user_id, user_role, user_name) if session cookies are valid, else None."""
+    session_role = (request.cookies.get("user_role") or "").strip().lower()
+    session_user_id_raw = (request.cookies.get("user_id") or "").strip()
+    if not session_user_id_raw.isdigit() or session_role not in VALID_ROLES:
+        return None
+    session_user_name = request.cookies.get("user_nama") or "Anggota"
+    return int(session_user_id_raw), session_role, session_user_name
+
+
 @legacy_router.get("/status")
 def circulation_status():
     return {"module": "circulation", "status": "active", "owner": "Azrur"}
@@ -196,16 +207,18 @@ def circulation_page(
     msg: Optional[str] = None,
     type: str = "success",
 ):
+    session = _get_authenticated_session(request)
+    if session is None:
+        return RedirectResponse(url="/auth/login", status_code=303)
+
     _ensure_circulation_schema()
 
     valid_filters = {"semua", "menunggu", "dipinjam", "dikembalikan", "ditolak"}
     active_filter = status_filter if status_filter in valid_filters else "semua"
 
-    session_role = request.cookies.get("user_role")
-    session_user_id_raw = request.cookies.get("user_id")
-    session_user_name = request.cookies.get("user_nama") or "Anggota"
+    session_uid, session_role, session_user_name = session
     is_member_view = session_role == "anggota"
-    member_uid = int(session_user_id_raw) if is_member_view and session_user_id_raw and session_user_id_raw.isdigit() else None
+    member_uid = session_uid if is_member_view else None
 
     with get_connection() as connection:
         if is_member_view:
@@ -396,15 +409,26 @@ def create_borrowing_request(
     user_id: Optional[int] = Form(None),
 ):
     """Pengajuan peminjaman baru dengan isolasi RBAC dan dukungan JSON instan (AJAX)."""
+    session = _get_authenticated_session(request)
+    if session is None:
+        return JSONResponse(
+            {
+                "ok": False,
+                "login_required": True,
+                "redirect": "/auth/login",
+                "detail": "Silakan login terlebih dahulu.",
+                "message": "Silakan login terlebih dahulu.",
+            },
+            status_code=401,
+        )
+
     _ensure_circulation_schema()
 
     wants_json = _wants_json(request)
-    session_role = request.cookies.get("user_role")
-    session_user_id_raw = request.cookies.get("user_id")
-    session_uid = int(session_user_id_raw) if session_user_id_raw and session_user_id_raw.isdigit() else None
+    session_uid, session_role, _ = session
 
     # RBAC: anggota wajib terkunci pada user_id sendiri (403 jika mencoba meminjam atas nama orang lain)
-    if session_role == "anggota" and session_uid is not None:
+    if session_role == "anggota":
         if user_id is not None and int(user_id) != session_uid:
             err_msg = "Akses ditolak: anggota hanya dapat mengajukan peminjaman atas nama akun sendiri."
             if wants_json:
@@ -413,20 +437,8 @@ def create_borrowing_request(
         effective_user_id = session_uid
     elif user_id is not None:
         effective_user_id = int(user_id)
-    elif session_uid is not None:
-        effective_user_id = session_uid
     else:
-        if wants_json:
-            return JSONResponse(
-                {
-                    "ok": False,
-                    "login_required": True,
-                    "redirect": "/auth/login",
-                    "message": "Silakan masuk terlebih dahulu untuk meminjam buku.",
-                },
-                status_code=401,
-            )
-        return RedirectResponse(url="/auth/login", status_code=303)
+        effective_user_id = session_uid
 
     today = date.today()
     due_dt = today + timedelta(days=LOAN_DURATION_DAYS)
@@ -503,10 +515,15 @@ def create_borrowing_request(
 
 @sirkulasi_router.post("/verifikasi/{borrowing_id}", include_in_schema=False)
 def verify_borrowing_request(
+    request: Request,
     borrowing_id: int,
     action: str = Form(...),
 ):
     """Verifikasi pengajuan peminjaman oleh petugas ('setujui' atau 'tolak')."""
+    session = _get_authenticated_session(request)
+    if session is None:
+        return JSONResponse({"detail": "Silakan login terlebih dahulu."}, status_code=401)
+
     _ensure_circulation_schema()
 
     normalized_action = action.strip().lower()
@@ -575,8 +592,13 @@ def verify_borrowing_request(
 
 
 @sirkulasi_router.post("/kembali/{borrowing_id}", include_in_schema=False)
-def return_borrowed_book(borrowing_id: int):
+@sirkulasi_router.post("/kembalikan/{borrowing_id}", include_in_schema=False)
+def return_borrowed_book(request: Request, borrowing_id: int):
     """Proses pengembalian buku, hitung denda keterlambatan, dan kembalikan stok +1."""
+    session = _get_authenticated_session(request)
+    if session is None:
+        return JSONResponse({"detail": "Silakan login terlebih dahulu."}, status_code=401)
+
     _ensure_circulation_schema()
 
     with get_connection() as connection:

@@ -4,23 +4,23 @@
   <!-- Header Halaman -->
   <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 lg:flex-row lg:items-end">
     <div class="max-w-2xl">
-      <span class="sp-call-no">FR·04 · Mesin rekomendasi</span>
+      <span class="sp-call-no">Rekomendasi Bacaan</span>
       <h1 id="recommendation-title" class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">
-        Simulasi rekomendasi buku
+        Rekomendasi untuk Anda
       </h1>
       <p class="mt-2 text-sm text-[var(--sp-secondary)]">
-        Uji personalisasi bacaan dari riwayat pinjam anggota atau cari koleksi serupa berdasarkan kedekatan vektor TF-IDF dan cosine similarity
+        Temukan saran bacaan yang sesuai dengan riwayat peminjaman Anda atau cari koleksi serupa berdasarkan buku acuan
       </p>
     </div>
 
     <p class="font-mono-tabular text-xs text-[var(--sp-muted)]">
-      TF-IDF n-gram (1,2) · Cosine similarity
+      Rekomendasi Personal &amp; Buku Serupa
     </p>
   </header>
 
-  <!-- Panel Pemilih Mode Simulasi: User vs Buku -->
+  <!-- Panel Pemilih Rekomendasi: Personal vs Buku Serupa -->
   <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-    <!-- Mode 1: User-Based / History Profile -->
+    <!-- Rekomendasi Personal berdasarkan Riwayat -->
     {% if user_role == 'anggota' and user_id %}
     <form
       id="user-form"
@@ -28,10 +28,10 @@
       onsubmit="return loadRecommendations(event, 'user')"
     >
       <div>
-        <span class="sp-call-no">Mode 01 · Profil riwayat pribadi</span>
-        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi personal untuk Anda</h2>
+        <span class="sp-call-no">Rekomendasi Personal</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi untuk Anda</h2>
         <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
-          Menyusun vektor rata-rata dari buku yang pernah Anda pinjam dan mengecualikan judul yang sudah dibaca. Jika belum memiliki riwayat, sistem menampilkan koleksi terpopuler.
+          Menyusun saran buku berdasarkan riwayat peminjaman Anda tanpa mengulang judul yang sudah dibaca. Jika belum memiliki riwayat, sistem menampilkan koleksi terpopuler.
         </p>
 
         <input type="hidden" id="user-id" name="user_id" value="{{ user_id }}">
@@ -60,10 +60,10 @@
       onsubmit="return loadRecommendations(event, 'user')"
     >
       <div>
-        <span class="sp-call-no">Mode 01 · Profil riwayat</span>
+        <span class="sp-call-no">Rekomendasi Anggota</span>
         <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berdasarkan anggota</h2>
         <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
-          Menyusun vektor rata-rata dari buku yang pernah dipinjam dan mengecualikan judul yang sudah dibaca. Anggota tanpa riwayat pinjam dialihkan ke koleksi terpopuler.
+          Menyusun saran bacaan berdasarkan buku yang pernah dipinjam anggota dan mengecualikan judul yang sudah dibaca. Anggota tanpa riwayat pinjam dialihkan ke koleksi terpopuler.
         </p>
 
         <div class="mt-5">
@@ -87,10 +87,10 @@
     {% else %}
     <div id="user-form" class="sp-card flex flex-col justify-between p-6">
       <div>
-        <span class="sp-call-no">Mode 01 · Profil riwayat</span>
+        <span class="sp-call-no">Rekomendasi Personal</span>
         <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berbasis riwayat pinjam</h2>
         <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
-          Masuk ke akun anggota SmartPustaka untuk mendapatkan rekomendasi buku personal berdasarkan riwayat peminjaman Anda. Sementara itu, Anda tetap dapat mencoba pencarian buku serupa di Mode 02.
+          Masuk ke akun anggota SmartPustaka untuk mendapatkan rekomendasi buku personal berdasarkan riwayat peminjaman Anda.
         </p>
       </div>
 
@@ -102,17 +102,17 @@
     </div>
     {% endif %}
 
-    <!-- Mode 2: Item-to-Item Content-Based -->
+    <!-- Pencarian Buku Serupa -->
     <form
       id="book-form"
       class="sp-card flex flex-col justify-between p-6 transition-colors"
       onsubmit="return loadRecommendations(event, 'similar')"
     >
       <div>
-        <span class="sp-call-no">Mode 02 · Kemiripan konten</span>
-        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Rekomendasi berdasarkan buku acuan</h2>
+        <span class="sp-call-no">Cari Buku Serupa</span>
+        <h2 class="mt-2 text-lg font-medium text-[var(--sp-ink)]">Cari Buku Serupa</h2>
         <p class="mt-2 text-xs leading-relaxed text-[var(--sp-secondary)]">
-          Menghitung kedekatan kosakata kategori, judul, dan sinopsis terhadap satu buku acuan untuk menemukan bacaan lanjutan dengan topik terdekat.
+          Menemukan bacaan lanjutan dengan topik terdekat berdasarkan kategori, judul, dan sinopsis dari satu buku acuan pilihan Anda.
         </p>
 
         <div class="mt-5 space-y-3">
@@ -171,10 +171,10 @@
   <!-- Area Hasil Rekomendasi -->
   <section id="result" aria-live="polite" aria-labelledby="result-title">
     <div class="sp-card border-dashed px-6 py-12 text-center">
-      <p class="sp-call-no justify-center">Menunggu parameter</p>
-      <h2 id="result-title" class="mt-3 text-lg font-medium text-[var(--sp-ink)]">Belum ada simulasi dipilih</h2>
+      <p class="sp-call-no justify-center">Siap mencari</p>
+      <h2 id="result-title" class="mt-3 text-lg font-medium text-[var(--sp-ink)]">Pilih rekomendasi untuk ditampilkan</h2>
       <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--sp-secondary)]">
-        Pilih anggota atau buku acuan di atas untuk menghitung peringkat kandidat beserta skor kemiripan kosinus
+        Pilih anggota atau buku acuan di atas untuk melihat daftar rekomendasi buku terbaik bagi Anda
       </p>
     </div>
   </section>
@@ -192,8 +192,8 @@ async function fetchAndRenderRecommendations(mode, id) {
 
   result.innerHTML = `
     <div class="sp-card p-8 text-center">
-      <p class="text-base font-medium text-[var(--sp-ink)]">Menghitung matriks kemiripan</p>
-      <p class="mt-1 text-sm text-[var(--sp-secondary)]">Mengekstraksi bobot TF-IDF koleksi dan mengurutkan skor cosine similarity</p>
+      <p class="text-base font-medium text-[var(--sp-ink)]">Memuat rekomendasi buku</p>
+      <p class="mt-1 text-sm text-[var(--sp-secondary)]">Sedang mencocokkan koleksi yang paling relevan untuk Anda</p>
     </div>
   `;
 
@@ -245,10 +245,10 @@ function renderResults(payload) {
     : `Rekomendasi bacaan untuk ${escapeHtml(payload.user.name)}`;
 
   const modeSummary = isFallback
-    ? 'Cold-start · Fallback koleksi populer'
+    ? 'Koleksi terpopuler'
     : isContent
-      ? 'Content-based filtering · TF-IDF'
-      : `Profil riwayat · ${payload.history_count} pinjaman tercatat`;
+      ? 'Kemiripan topik buku'
+      : `Berdasarkan riwayat · ${payload.history_count} pinjaman tercatat`;
 
   if (!payload.recommendations || payload.recommendations.length === 0) {
     result.innerHTML = `
@@ -311,9 +311,8 @@ function renderResults(payload) {
           <!-- Meter Skor Kemiripan -->
           <div class="mt-4 rounded-lg border border-[var(--sp-line)] bg-[var(--sp-surface-subtle)] p-3">
             <div class="flex items-baseline justify-between gap-2">
-              <span class="text-xs text-[var(--sp-secondary)]">Skor kemiripan</span>
+              <span class="text-xs text-[var(--sp-secondary)]">Tingkat kecocokan</span>
               <div class="flex items-baseline gap-2.5">
-                <span class="font-mono-tabular text-xs text-[var(--sp-muted)]">cos ${rawScore}</span>
                 <span class="font-mono-tabular text-sm font-medium text-[var(--sp-accent-ink)]">${formattedPct}%</span>
               </div>
             </div>
@@ -368,7 +367,7 @@ function escapeHtml(value) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 1. Filter real-time teks & kategori untuk Buku Acuan Mode 02
+  // 1. Filter real-time teks & kategori untuk Buku Acuan
   const booksDataEl = document.getElementById('ref-books-data');
   const searchInput = document.getElementById('ref-book-search');
   const categorySelect = document.getElementById('ref-book-category');

@@ -1,4 +1,4 @@
-"""Auth & Member Management module (FR-01) owned by Rifa Gusti Pradipta."""
+"""Auth & Member Management module owned by Rifa Gusti Pradipta."""
 
 import hashlib
 import hmac
@@ -70,10 +70,10 @@ def _verify_password(plain_password: str, stored_password: str) -> bool:
 
 def _get_current_user(request: Request) -> dict[str, str] | None:
     """Extract active user session from cookies."""
-    user_id = request.cookies.get("user_id")
+    user_id = (request.cookies.get("user_id") or "").strip()
     user_nama = request.cookies.get("user_nama")
-    user_role = request.cookies.get("user_role")
-    if not user_id or not user_role:
+    user_role = (request.cookies.get("user_role") or "").strip().lower()
+    if not user_id.isdigit() or user_role not in VALID_ROLES:
         return None
     return {
         "id": user_id,
@@ -89,11 +89,11 @@ def _safe_cookie_value(value: str) -> str:
 
 @router.get("/status")
 def auth_status(request: Request):
-    """Health/status endpoint for FR-01 Auth module."""
+    """Health/status endpoint for Auth module."""
     current_user = _get_current_user(request)
     return {
         "module": "auth",
-        "feature": "FR-01 Autentikasi & Manajemen Anggota",
+        "feature": "Autentikasi & Manajemen Anggota",
         "status": "active",
         "owner": "Rifa Gusti Pradipta",
         "authenticated": current_user is not None,
@@ -275,7 +275,7 @@ def manage_users_page(
 
     if current_user["role"] not in ("petugas", "pengelola"):
         msg = quote_plus("Akses ditolak. Halaman Manajemen Anggota hanya untuk Petugas atau Pengelola.")
-        return RedirectResponse(url=f"/auth/login?error={msg}", status_code=303)
+        return RedirectResponse(url=f"/?error={msg}", status_code=303)
 
     search_term = q.strip()
     selected_role = role_filter.strip().lower()

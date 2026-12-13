@@ -1,4 +1,4 @@
-"""Analytics & Circulation Reporting module (FR-05)."""
+"""Analytics & Circulation Reporting module."""
 
 from datetime import date, datetime
 import io
@@ -20,6 +20,21 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 # Konfigurasi kebijakan sirkulasi untuk kalkulasi keterlambatan & denda
 MAX_LOAN_DAYS = 7
 FINE_PER_DAY = 2000  # Rp 2.000 per hari keterlambatan
+VALID_ROLES = {"anggota", "petugas", "pengelola"}
+STAFF_ROLES = {"petugas", "pengelola"}
+
+
+def _check_staff_access(request: Request) -> RedirectResponse | None:
+    session_role = (request.cookies.get("user_role") or "").strip().lower()
+    session_user_id = (request.cookies.get("user_id") or "").strip()
+    if not session_user_id.isdigit() or session_role not in VALID_ROLES:
+        return RedirectResponse(url="/auth/login", status_code=303)
+    if session_role not in STAFF_ROLES:
+        msg = quote_plus(
+            "Akses ditolak. Halaman Laporan & Analitik khusus untuk Petugas dan Pengelola."
+        )
+        return RedirectResponse(url=f"/?error={msg}", status_code=303)
+    return None
 
 
 def _load_analytics_dataframes() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -83,12 +98,10 @@ def analytics_status():
 
 @router.get("/laporan", response_class=HTMLResponse)
 def analytics_dashboard(request: Request):
-    """Menampilkan halaman Dashboard Analitik & Laporan Sirkulasi Perpustakaan (FR-05)."""
-    if request.cookies.get("user_role") == "anggota":
-        msg = quote_plus(
-            "Akses ditolak. Halaman Laporan & Analitik khusus untuk Petugas dan Pengelola."
-        )
-        return RedirectResponse(url=f"/?error={msg}", status_code=303)
+    """Menampilkan halaman Dashboard Analitik & Laporan Sirkulasi Perpustakaan."""
+    guard_redirect = _check_staff_access(request)
+    if guard_redirect is not None:
+        return guard_redirect
 
     books_df, borrowings_df = _load_analytics_dataframes()
 
@@ -191,11 +204,9 @@ def analytics_dashboard(request: Request):
 @router.get("/laporan/export-csv")
 def export_circulation_csv(request: Request):
     """Mengekspor seluruh rekap transaksi peminjaman ke dalam file CSV."""
-    if request.cookies.get("user_role") == "anggota":
-        msg = quote_plus(
-            "Akses ditolak. Halaman Laporan & Analitik khusus untuk Petugas dan Pengelola."
-        )
-        return RedirectResponse(url=f"/?error={msg}", status_code=303)
+    guard_redirect = _check_staff_access(request)
+    if guard_redirect is not None:
+        return guard_redirect
     _, borrowings_df = _load_analytics_dataframes()
 
     export_columns = {

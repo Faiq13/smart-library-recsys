@@ -6,7 +6,7 @@
   <!-- Header Halaman -->
   <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 sm:flex-row sm:items-end">
     <div class="max-w-2xl">
-      <span class="sp-call-no">FR·02 · Manajemen katalog</span>
+      <span class="sp-call-no">Katalog Koleksi</span>
       <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">
         Katalog koleksi buku
       </h1>
@@ -202,22 +202,31 @@
 
         <!-- Kelompok Tombol Aksi CRUD & Pinjam Instan -->
         <div class="mt-4 space-y-2">
-          {% if book['stock'] > 0 %}
-          <button
-            type="button"
-            onclick="spBorrowBook(this, {{ book['id'] }})"
-            class="sp-btn-sm sp-btn-primary w-full"
-          >
-            Pinjam Buku
-          </button>
+          {% if is_authenticated %}
+            {% if book['stock'] > 0 %}
+            <button
+              type="button"
+              onclick="spBorrowBook(this, {{ book['id'] }})"
+              class="sp-btn-sm sp-btn-primary w-full"
+            >
+              Pinjam Buku
+            </button>
+            {% else %}
+            <button
+              type="button"
+              disabled
+              class="sp-btn-sm sp-btn-secondary w-full opacity-50"
+            >
+              Stok Habis
+            </button>
+            {% endif %}
           {% else %}
-          <button
-            type="button"
-            disabled
-            class="sp-btn-sm sp-btn-secondary w-full opacity-50"
-          >
-            Stok Habis
-          </button>
+            <a
+              href="/auth/login"
+              class="sp-btn-sm sp-btn-primary w-full"
+            >
+              Masuk untuk Meminjam
+            </a>
           {% endif %}
 
           <div class="flex items-center gap-2">
@@ -352,7 +361,7 @@
       <span class="sp-call-no">Registrasi inventaris</span>
       <h2 id="add-book-heading" class="mt-2 text-xl font-medium text-[var(--sp-ink)]">Tambah buku baru</h2>
       <p class="mt-1 text-sm text-[var(--sp-secondary)]">
-        Buku yang ditambahkan langsung terindeks pada katalog pencarian dan matriks rekomendasi TF-IDF
+        Buku yang ditambahkan langsung tersedia pada katalog pencarian dan sistem rekomendasi bacaan
       </p>
     </div>
 

@@ -6,13 +6,13 @@
   <header class="flex flex-col justify-between gap-4 border-b border-[var(--sp-line)] pb-6 lg:flex-row lg:items-end">
     <div class="max-w-2xl">
       {% if is_member_view %}
-      <span class="sp-call-no">FR·03 · Riwayat pribadi anggota</span>
+      <span class="sp-call-no">Riwayat Peminjaman</span>
       <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">Riwayat Pinjaman Saya</h1>
       <p class="mt-2 text-sm text-[var(--sp-secondary)]">
         Pantau status pengajuan pinjam, jadwal jatuh tempo, dan riwayat pengembalian buku milik <strong class="font-medium text-[var(--sp-ink)]">{{ current_user_name }}</strong>
       </p>
       {% else %}
-      <span class="sp-call-no">FR·03 · Sirkulasi perpustakaan</span>
+      <span class="sp-call-no">Sirkulasi Peminjaman</span>
       <h1 class="mt-2 text-3xl font-medium tracking-tight text-[var(--sp-ink)]">Peminjaman &amp; pengembalian buku</h1>
       <p class="mt-2 text-sm text-[var(--sp-secondary)]">
         Verifikasi pengajuan pinjam anggota, catat pengembalian eksemplar, dan hitung denda keterlambatan harian

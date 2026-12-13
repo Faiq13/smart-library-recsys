@@ -1,6 +1,6 @@
 
 """
-FR-02: Manajemen Katalog dan Pencarian Buku
+Manajemen Katalog dan Pencarian Buku
 Owner: Muh. Dhia Ul Khaq
 Framework: FastAPI + SQLite + Jinja2
 """
@@ -20,15 +20,24 @@ router = APIRouter(tags=["Katalog Buku"])
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
-# Engine rekomendasi FR-04
+# Engine rekomendasi buku
 recommender = RecommenderEngine()
 
+VALID_ROLES = {"anggota", "petugas", "pengelola"}
 STAFF_ROLES = {"petugas", "pengelola"}
+
+
+def _get_session_role(request: Request) -> str | None:
+    user_id = (request.cookies.get("user_id") or "").strip()
+    role = (request.cookies.get("user_role") or "").strip().lower()
+    if user_id.isdigit() and role in VALID_ROLES:
+        return role
+    return None
 
 
 def _require_staff_role(request: Request) -> str:
     """Tolak operasi CRUD katalog bagi selain petugas dan pengelola."""
-    role = (request.cookies.get("user_role") or "").strip().lower()
+    role = _get_session_role(request)
     if role not in STAFF_ROLES:
         raise HTTPException(
             status_code=403,
@@ -92,13 +101,15 @@ def catalog(
             ORDER BY category ASC
         """).fetchall()
 
+    session_role = _get_session_role(request)
     return templates.TemplateResponse(
         request=request,
         name="catalog.html",
         context={
-            "page_title": "Katalog Buku",
+            "page_title": "Katalog Buku — SmartPustaka",
             "active_page": "catalog",
-            "user_role": request.cookies.get("user_role"),
+            "user_role": session_role,
+            "is_authenticated": session_role is not None,
             "books": books,
             "categories": categories,
             "q": q,
@@ -132,7 +143,7 @@ def book_detail(request: Request, book_id: int):
             detail="Buku tidak ditemukan."
         )
 
-    # Mengambil rekomendasi buku serupa dari FR-04
+    # Mengambil rekomendasi buku serupa
     similar_books = []
     recommendation_error = None
 
@@ -150,13 +161,15 @@ def book_detail(request: Request, book_id: int):
         recommendation_error = str(error)
         similar_books = []
 
+    session_role = _get_session_role(request)
     return templates.TemplateResponse(
         request=request,
         name="book_detail.html",
         context={
-            "page_title": book["title"],
+            "page_title": f"{book['title']} — SmartPustaka",
             "active_page": "catalog",
-            "user_role": request.cookies.get("user_role"),
+            "user_role": session_role,
+            "is_authenticated": session_role is not None,
             "book": book,
             "similar_books": similar_books,
             "recommendation_error": recommendation_error

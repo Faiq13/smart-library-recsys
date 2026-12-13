@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi import Request
 
 from database import get_connection, init_db
 from routers import analytics, auth, books, circulation, recommendations
@@ -13,7 +13,12 @@ from services.recommender_engine import RecommenderEngine
 
 BASE_DIR = Path(__file__).resolve().parent
 init_db()
-app = FastAPI(title="Smart Library RecSys", version="1.0.0", description="Sistem rekomendasi buku FR-04")
+app = FastAPI(
+    title="SmartPustaka",
+    version="1.0.0",
+    description="Sistem perpustakaan digital, sirkulasi, dan rekomendasi buku",
+)
+VALID_ROLES = {"anggota", "petugas", "pengelola"}
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
@@ -100,23 +105,14 @@ def _load_home_snapshot() -> dict:
     }
 
 
-@app.get("/", include_in_schema=False)
-def home(request: Request):
-    session_role = request.cookies.get("user_role")
-    session_user_id = request.cookies.get("user_id")
-    is_authenticated = bool(session_role and session_user_id)
+def _is_authenticated(request: Request) -> bool:
+    session_role = (request.cookies.get("user_role") or "").strip().lower()
+    session_user_id = (request.cookies.get("user_id") or "").strip()
+    return bool(session_user_id.isdigit() and session_role in VALID_ROLES)
+
+
+def _render_dashboard_home(request: Request):
     snapshot = _load_home_snapshot()
-
-    if not is_authenticated:
-        return templates.TemplateResponse(
-            request=request,
-            name="landing.html",
-            context={
-                "page_title": "SmartPustaka · Perpustakaan Pintar Berbasis TF-IDF",
-                **snapshot,
-            },
-        )
-
     context = {
         "active_page": "home",
         "page_title": "SmartPustaka · Ruang Kerja Perpustakaan Kampus",
@@ -129,6 +125,30 @@ def home(request: Request):
         name="base.html",
         context=context,
     )
+
+
+@app.get("/", include_in_schema=False)
+def home(request: Request):
+    if not _is_authenticated(request):
+        snapshot = _load_home_snapshot()
+        return templates.TemplateResponse(
+            request=request,
+            name="landing.html",
+            context={
+                "page_title": "SmartPustaka · Perpustakaan Digital Kampus",
+                **snapshot,
+            },
+        )
+
+    return _render_dashboard_home(request)
+
+
+@app.get("/beranda", include_in_schema=False)
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_alias(request: Request):
+    if not _is_authenticated(request):
+        return RedirectResponse(url="/auth/login", status_code=303)
+    return _render_dashboard_home(request)
 
 
 @app.get("/health", tags=["System"])

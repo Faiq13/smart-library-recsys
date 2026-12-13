@@ -171,12 +171,9 @@ def test_full_end_to_end_user_journey_and_recsys_shift(isolated_db: Path):
     assert user_row["role"] == "anggota"
     new_user_id = user_row["id"]
 
-    # Verifikasi user baru awalnya berada pada mode popular-fallback
-    initial_rec_res = client.get(f"/api/recommendations/user/{new_user_id}")
-    assert initial_rec_res.status_code == 200
-    initial_rec = initial_rec_res.json()
-    assert initial_rec["mode"] == "popular-fallback"
-    assert initial_rec["history_count"] == 0
+    # Verifikasi guest tidak bisa mengakses API rekomendasi sebelum login
+    guest_rec_res = client.get(f"/api/recommendations/user/{new_user_id}")
+    assert guest_rec_res.status_code == 401
 
     # 2. Login sebagai anggota
     login_res = client.post(
@@ -187,6 +184,13 @@ def test_full_end_to_end_user_journey_and_recsys_shift(isolated_db: Path):
     assert login_res.status_code == 303
     assert login_res.headers["location"] == "/rekomendasi"
     assert login_res.cookies.get("user_role") == "anggota"
+
+    # Verifikasi user baru awalnya berada pada mode popular-fallback
+    initial_rec_res = client.get(f"/api/recommendations/user/{new_user_id}")
+    assert initial_rec_res.status_code == 200
+    initial_rec = initial_rec_res.json()
+    assert initial_rec["mode"] == "popular-fallback"
+    assert initial_rec["history_count"] == 0
 
     # 3. Tambah buku baru ke katalog sebagai petugas (RBAC: hanya petugas/pengelola)
     staff_client = TestClient(app)
@@ -369,7 +373,13 @@ def test_catalog_has_100_plus_books_with_cover_url(isolated_db: Path):
     assert detail_res.status_code == 200
     assert 'onerror="spCoverFallback(this)"' in detail_res.text
 
-    # API rekomendasi mengembalikan cover_url
+    # API rekomendasi mengembalikan 401 untuk guest, dan mengembalikan cover_url setelah login
+    assert client.get("/api/recommendations/similar/1").status_code == 401
+    client.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
     sim_res = client.get("/api/recommendations/similar/1")
     assert sim_res.status_code == 200
     sim_data = sim_res.json()
@@ -387,7 +397,8 @@ def test_standalone_login_and_register_pages_detached_from_dashboard(isolated_db
     assert 'action="/auth/login"' in login_res.text
     assert 'name="email"' in login_res.text
     assert 'name="password"' in login_res.text
-    assert "INDX·SP" in login_res.text
+    assert "INDX·SP" not in login_res.text
+    assert "FR·01" not in login_res.text
     assert 'href="/"' in login_res.text
     assert 'href="/katalog"' in login_res.text
 
@@ -398,7 +409,8 @@ def test_standalone_login_and_register_pages_detached_from_dashboard(isolated_db
     assert 'action="/auth/register"' in reg_res.text
     assert 'name="name"' in reg_res.text
     assert 'name="confirm_password"' in reg_res.text
-    assert "INDX·SP" in reg_res.text
+    assert "INDX·SP" not in reg_res.text
+    assert "FR·01" not in reg_res.text
 
 
 def test_turso_row_and_pytest_fallback(isolated_db: Path):
@@ -532,7 +544,8 @@ def test_catalog_crud_hidden_and_blocked_for_anggota_and_guest(isolated_db: Path
     assert 'id="form-tambah"' not in guest_catalog.text
     assert 'action="/katalog/edit/' not in guest_catalog.text
     assert 'action="/katalog/hapus/' not in guest_catalog.text
-    assert "spBorrowBook(this," in guest_catalog.text
+    assert "spBorrowBook(this," not in guest_catalog.text
+    assert "Masuk untuk Meminjam" in guest_catalog.text
 
     assert guest_client.post(
         "/katalog/tambah",
@@ -706,16 +719,13 @@ def test_recommendations_rbac_isolation_and_mode2_filters(isolated_db: Path):
     assert 'id="ref-book-category"' in member_page.text
     assert 'id="ref-book-count"' in member_page.text
 
-    # 2. Guest di /rekomendasi: tombol login di Mode 01, filter Mode 02 tetap tersedia
+    # 2. Guest di /rekomendasi: wajib diarahkan (303) ke /auth/login
     guest_client = TestClient(app)
-    guest_page = guest_client.get("/rekomendasi")
-    assert guest_page.status_code == 200
-    assert '<select id="user-id"' not in guest_page.text
-    assert 'href="/auth/login"' in guest_page.text
-    assert 'id="ref-book-search"' in guest_page.text
-    assert 'id="ref-book-category"' in guest_page.text
+    guest_page = guest_client.get("/rekomendasi", follow_redirects=False)
+    assert guest_page.status_code == 303
+    assert guest_page.headers["location"] == "/auth/login"
 
-    # 3. Petugas di /rekomendasi: tetap dapat memilih anggota lain untuk simulasi
+    # 3. Petugas di /rekomendasi: tetap dapat memilih anggota lain
     staff_client = TestClient(app)
     staff_client.post(
         "/auth/login",
@@ -726,5 +736,101 @@ def test_recommendations_rbac_isolation_and_mode2_filters(isolated_db: Path):
     assert staff_page.status_code == 200
     assert '<select id="user-id"' in staff_page.text
     assert staff_client.get("/api/recommendations/user/2").status_code == 200
+
+
+def test_guest_access_locked_down_and_no_internal_spec_leaks(isolated_db: Path):
+    guest = TestClient(app)
+
+    # 1. Landing page publik mandiri tanpa sidebar dashboard atau menu sirkulasi
+    landing = guest.get("/")
+    assert landing.status_code == 200
+    assert 'id="app-sidebar"' not in landing.text
+    assert 'href="/sirkulasi"' not in landing.text
+    assert 'href="/analytics/laporan"' not in landing.text
+    assert 'href="/auth/anggota"' not in landing.text
+    assert 'href="/auth/login"' in landing.text
+    assert 'href="/auth/register"' in landing.text
+    assert 'href="/katalog"' in landing.text
+
+    # 2. /beranda & /dashboard redirect ke /auth/login
+    for path in ("/beranda", "/dashboard"):
+        res = guest.get(path, follow_redirects=False)
+        assert res.status_code == 303
+        assert res.headers["location"] == "/auth/login"
+
+    # 3. Halaman terproteksi redirect 303 ke /auth/login untuk guest
+    for path in (
+        "/sirkulasi",
+        "/rekomendasi",
+        "/analytics/laporan",
+        "/analytics/laporan/export-csv",
+        "/auth/anggota",
+    ):
+        res = guest.get(path, follow_redirects=False)
+        assert res.status_code == 303, f"Expected 303 on {path}, got {res.status_code}"
+        assert res.headers["location"].startswith("/auth/login"), f"Unexpected location on {path}: {res.headers['location']}"
+
+    # 4. Endpoint mutasi sirkulasi & API rekomendasi mengembalikan 401 untuk guest
+    for method_path, payload in (
+        ("/sirkulasi/pinjam", {"book_id": 1, "user_id": 1}),
+        ("/sirkulasi/verifikasi/1", {"action": "setujui"}),
+        ("/sirkulasi/kembali/1", {}),
+        ("/sirkulasi/kembalikan/1", {}),
+    ):
+        res = guest.post(method_path, data=payload, follow_redirects=False)
+        assert res.status_code == 401, f"Expected 401 on POST {method_path}, got {res.status_code}"
+        assert res.json()["detail"] == "Silakan login terlebih dahulu."
+
+    assert guest.get("/api/recommendations/user/1").status_code == 401
+    assert guest.get("/api/recommendations/similar/1").status_code == 401
+
+    # 5. Katalog publik baca-saja: tanpa menu dashboard di sidebar dan tanpa tombol Pinjam Buku
+    cat_res = guest.get("/katalog")
+    assert cat_res.status_code == 200
+    assert 'href="/sirkulasi"' not in cat_res.text
+    assert 'href="/rekomendasi"' not in cat_res.text
+    assert 'href="/analytics/laporan"' not in cat_res.text
+    assert 'href="/auth/anggota"' not in cat_res.text
+    assert "Masuk untuk Meminjam" in cat_res.text
+    assert "spBorrowBook(this," not in cat_res.text
+
+    detail_res = guest.get("/katalog/1")
+    assert detail_res.status_code == 200
+    assert "Masuk untuk Meminjam" in detail_res.text
+    assert "spBorrowBook(this," not in detail_res.text
+
+    # 6. Anggota mengakses /auth/anggota diarahkan ke /
+    member = TestClient(app)
+    member.post(
+        "/auth/login",
+        data={"email": "alya@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    member_users = member.get("/auth/anggota", follow_redirects=False)
+    assert member_users.status_code == 303
+    assert member_users.headers["location"].startswith("/?error=")
+
+    # 7. Pastikan tidak ada kebocoran teks spesifikasi internal (FR-0x, FR·0x, INDX)
+    staff = TestClient(app)
+    staff.post(
+        "/auth/login",
+        data={"email": "rifa@example.com", "password": "123456"},
+        follow_redirects=False,
+    )
+    pages_to_check = [
+        landing.text,
+        cat_res.text,
+        detail_res.text,
+        guest.get("/auth/login").text,
+        guest.get("/auth/register").text,
+        staff.get("/").text,
+        staff.get("/sirkulasi").text,
+        staff.get("/rekomendasi").text,
+        staff.get("/analytics/laporan").text,
+        staff.get("/auth/anggota").text,
+    ]
+    for html in pages_to_check:
+        for forbidden in ("FR-01", "FR-02", "FR-03", "FR-04", "FR-05", "FR·01", "FR·02", "FR·03", "FR·04", "FR·05", "INDX"):
+            assert forbidden not in html, f"Forbidden internal spec token '{forbidden}' found in HTML"
 
 
