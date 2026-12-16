@@ -1,0 +1,270 @@
+{
+  "project": "SmartPustaka",
+  "target_url": "https://smartpustaka.vercel.app/",
+  "total_duration_s": 60.0,
+  "live_demo_resolution": {
+    "width": 1440,
+    "height": 900
+  },
+  "promo_resolution": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "design_tokens": {
+    "background": "#F7F4EE",
+    "gradient": "linear-gradient(135deg, #F4F1EA 0%, #EAEFE9 52%, #F3EFE6 100%)",
+    "surface_glass": "rgba(255, 255, 255, 0.72)",
+    "ink_primary": "#1F1B16",
+    "ink_secondary": "#5E554A",
+    "ink_muted": "#70675C",
+    "accent": "#006B54",
+    "accent_hover": "#005541",
+    "fonts": {
+      "display": "Newsreader",
+      "sans": "Instrument Sans",
+      "mono": "JetBrains Mono"
+    }
+  },
+  "audio_config": {
+    "language": "id-ID",
+    "voice_character": "Professional Indonesian Narrator",
+    "bgm_style": "ambient corporate academic lo-fi, warm electric piano chords, gentle soft pad, subtle pulse, 84 BPM",
+    "bgm_ducked_volume": 0.14,
+    "bgm_full_volume": 0.28,
+    "bgm_path": "docs/audio/bgm_ambient_lofi.wav",
+    "bgm_exact_duration_s": 62.18,
+    "total_vo_exact_duration_s": 54.91,
+    "tts_provider": "Google AI Studio"
+  },
+  "segments": [
+    {
+      "id": "01_hook",
+      "phase": "hook",
+      "title": "Cek Stok Buku Kampus & Sewa Online",
+      "start_s": 0.0,
+      "end_s": 8.2,
+      "duration_s": 8.2,
+      "lower_third": null,
+      "visual_spec": {
+        "style": "Botanical Frosted Glass Motion Card",
+        "headline": "Cek stok buku kampus dan ajukan sewa dari mana saja.",
+        "subcopy": "Rekomendasi sesuai riwayat & tren kampus, ambil buku cukup tunjukkan kode QR.",
+        "problem_tag": "Takut stok habis di kampus? -> Cek & sewa online",
+        "call_number": "SMARTPUSTAKA · PERPUSTAKAAN KAMPUS DIGITAL"
+      },
+      "browser_actions": [],
+      "vo_audio_path": "docs/audio/01_hook.wav",
+      "vo_exact_duration_s": 7.91
+    },
+    {
+      "id": "02_segmen_a",
+      "phase": "live_demo",
+      "segment_code": "A",
+      "title": "Pantau Stok Fisik Real-Time",
+      "start_s": 8.2,
+      "end_s": 19.5,
+      "duration_s": 11.3,
+      "lower_third": {
+        "tag": "CEK STOK & KATALOG",
+        "title": "Pantau Stok Fisik Real-Time",
+        "sub": "120+ koleksi kampus bersampul & buku serupa"
+      },
+      "vo_text": "Dari beranda publik, jelajahi seratus dua puluh koleksi bersampul asli. Cari topik Data, buka detail monografnya, dan temukan rujukan buku serupa secara instan.",
+      "browser_actions": [
+        {
+          "step": 1,
+          "route": "/",
+          "action": "open_and_spotlight",
+          "selector": "section[aria-labelledby='landing-hero-title']",
+          "zoom": 1.0,
+          "note": "Tampilkan Landing Page publik SmartPustaka beserta kartu pratinjau spesimen TF-IDF"
+        },
+        {
+          "step": 2,
+          "route": "/katalog",
+          "action": "click_navigation",
+          "selector": "a[href='/katalog']",
+          "zoom": 1.0,
+          "note": "Masuk ke halaman katalog 120 buku ber-cover"
+        },
+        {
+          "step": 3,
+          "route": "/katalog?q=Data",
+          "action": "type_and_submit",
+          "selector": "#q",
+          "input": "Data",
+          "submit_selector": "form[action='/katalog'] button[type='submit']",
+          "zoom": 1.45,
+          "note": "Ketik kata kunci 'Data' pada kolom pencarian dan jalankan filter"
+        },
+        {
+          "step": 4,
+          "route": "/katalog/19",
+          "action": "click_book_detail",
+          "selector": "article.sp-card a[href^='/katalog/']",
+          "zoom": 1.35,
+          "note": "Klik salah satu buku hasil pencarian menuju lembar detail monograf /katalog/{id}"
+        },
+        {
+          "step": 5,
+          "route": "/katalog/19#similar-books-heading",
+          "action": "scroll_and_spotlight",
+          "selector": "section[aria-labelledby='similar-books-heading']",
+          "zoom": 1.35,
+          "note": "Scroll halus hingga bagian Buku Serupa beserta meter skor kemiripan terlihat jelas"
+        }
+      ],
+      "vo_audio_path": "docs/audio/02_segmen_a.wav",
+      "vo_exact_duration_s": 10.98
+    },
+    {
+      "id": "03_segmen_b",
+      "phase": "live_demo",
+      "segment_code": "B",
+      "title": "Rekomendasi Riwayat & Tren Minat",
+      "start_s": 19.5,
+      "end_s": 33.5,
+      "duration_s": 14.0,
+      "lower_third": {
+        "tag": "FITUR UNGGULAN AI",
+        "title": "Rekomendasi Riwayat & Tren Minat",
+        "sub": "Personal TF-IDF & best-seller pengguna baru"
+      },
+      "vo_text": "Masuk sebagai anggota untuk membuka rekomendasi personal dengan skor kecocokan topik. Pinjam buku dalam satu klik, lalu pantau bukti kode QR beserta grafik kategori bacaan pribadi sebelum keluar sesi.",
+      "credentials": {
+        "email": "rosiqulfaiq@gmail.com",
+        "role": "anggota"
+      },
+      "browser_actions": [
+        {
+          "step": 1,
+          "route": "/auth/login",
+          "action": "login",
+          "selector": "form[action='/auth/login']",
+          "zoom": 1.4,
+          "note": "Login anggota menggunakan rosiqulfaiq@gmail.com"
+        },
+        {
+          "step": 2,
+          "route": "/rekomendasi",
+          "action": "open_and_spotlight",
+          "selector": "#result",
+          "secondary_selector": "#book-form",
+          "zoom": 1.35,
+          "note": "Buka /rekomendasi untuk menampilkan Rekomendasi untuk Anda dengan skor kemiripan & panel Cari Buku Serupa"
+        },
+        {
+          "step": 3,
+          "route": "/rekomendasi",
+          "action": "click_borrow",
+          "selector": "#result button:has-text('Pinjam Buku')",
+          "zoom": 1.65,
+          "note": "Klik tombol Pinjam Buku pada buku yang tersedia hingga muncul status Menunggu Verifikasi"
+        },
+        {
+          "step": 4,
+          "route": "/sirkulasi",
+          "action": "inspect_chart_and_open_qr",
+          "chart_selector": "section[aria-labelledby='member-category-chart-title']",
+          "qr_button_selector": ".sp-qr-open-btn",
+          "qr_modal_selector": "#sp-qr-modal",
+          "zoom": 1.45,
+          "note": "Buka /sirkulasi, tampilkan grafik kategori bacaan pribadi dan modal QR Code Bukti Pinjam"
+        },
+        {
+          "step": 5,
+          "route": "/auth/logout",
+          "action": "close_modal_and_logout",
+          "selector": "a[href='/auth/logout']",
+          "zoom": 1.0,
+          "note": "Tutup modal QR dan keluar sesi anggota"
+        }
+      ],
+      "vo_audio_path": "docs/audio/03_segmen_b.wav",
+      "vo_exact_duration_s": 12.82
+    },
+    {
+      "id": "04_segmen_c",
+      "phase": "live_demo",
+      "segment_code": "C",
+      "title": "ACC Petugas & Ambil Pakai Kode QR",
+      "start_s": 33.5,
+      "end_s": 48.0,
+      "duration_s": 14.5,
+      "lower_third": {
+        "tag": "SEWA ONLINE & QR",
+        "title": "ACC Petugas & Ambil Pakai Kode QR",
+        "sub": "Verifikasi daring, ambil buku fisik di kampus"
+      },
+      "vo_text": "Petugas memverifikasi dan menyetujui pengajuan pinjam secara langsung, lalu memantau kartu metrik sirkulasi serta grafik distribusi kategori keilmuan.",
+      "credentials": {
+        "email": "rifa@example.com",
+        "role": "petugas"
+      },
+      "browser_actions": [
+        {
+          "step": 1,
+          "route": "/auth/login",
+          "action": "login",
+          "selector": "form[action='/auth/login']",
+          "zoom": 1.4,
+          "note": "Login petugas/pengelola menggunakan rifa@example.com"
+        },
+        {
+          "step": 2,
+          "route": "/sirkulasi",
+          "action": "approve_pending_loan",
+          "selector": "form[action^='/sirkulasi/verifikasi/'] button.sp-btn-success",
+          "zoom": 1.6,
+          "note": "Buka /sirkulasi dan klik tombol Setujui pada peminjaman yang menunggu"
+        },
+        {
+          "step": 3,
+          "route": "/analytics/laporan",
+          "action": "open_and_spotlight_analytics",
+          "kpi_selector": "section[aria-labelledby='analytics-heading'] > div.grid",
+          "chart_selector": "#categoryBarChart",
+          "zoom": 1.35,
+          "note": "Buka /analytics/laporan untuk menampilkan 4 kartu KPI dan grafik batang distribusi kategori keilmuan"
+        }
+      ],
+      "vo_audio_path": "docs/audio/04_segmen_c.wav",
+      "vo_exact_duration_s": 12.89
+    },
+    {
+      "id": "05_cta",
+      "phase": "cta",
+      "title": "Ringkasan Keunggulan & Call to Action",
+      "start_s": 48.0,
+      "end_s": 60.0,
+      "duration_s": 12.0,
+      "lower_third": null,
+      "visual_spec": {
+        "headline": "Cek stok, dapat rekomendasi cerdas, dan ambil buku lebih praktis.",
+        "pillars": [
+          {
+            "code": "01 · STOK & SEWA ONLINE",
+            "title": "Pantau Stok & Booking Daring",
+            "desc": "120+ koleksi fisik kampus siap dipinjam."
+          },
+          {
+            "code": "02 · REKOMENDASI CERDAS",
+            "title": "Sesuai Riwayat & Tren Kampus",
+            "desc": "Adaptif dari histori bacaan & best-seller."
+          },
+          {
+            "code": "03 · AMBIL PAKAI QR",
+            "title": "ACC Cepat & Bukti Kode QR",
+            "desc": "Tunjukkan QR saat pengambilan buku di kampus."
+          }
+        ],
+        "cta_url": "https://smartpustaka.vercel.app/",
+        "cta_display": "smartpustaka.vercel.app"
+      },
+      "browser_actions": [],
+      "vo_audio_path": "docs/audio/05_cta.wav",
+      "vo_exact_duration_s": 10.31
+    }
+  ]
+}

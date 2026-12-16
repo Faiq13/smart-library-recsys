@@ -2,6 +2,14 @@
 
 Fondasi full-stack Tugas Besar Rekayasa Perangkat Lunak. Backend memakai FastAPI, database SQLite, template Jinja2, dan Tailwind CSS melalui CDN. FR-04 memakai hybrid book recommendation engine berbasis TF-IDF dan cosine similarity.
 
+## 🎬 Pengenalan Produk (Video Promosi 60 Detik)
+
+Tonton ringkasan fitur utama **SmartPustaka** — mulai dari pemantauan stok buku kampus secara *real-time*, sistem rekomendasi cerdas berbasis riwayat bacaan & tren minat (TF-IDF & *Cosine Similarity*), hingga pengajuan sewa daring dengan verifikasi kode QR:
+
+https://github.com/Faiq13/smart-library-recsys/blob/main/docs/smartpustaka-promo-60s.mp4
+
+> 🌐 **Akses Aplikasi Live:** [https://smartpustaka.vercel.app/](https://smartpustaka.vercel.app/)
+
 ## Struktur kerja tim
 
 ```text
@@ -176,3 +184,13 @@ sequenceDiagram
     UI->>UI: Render kartu hasil dan score bar
     UI-->>Penguji: Skor kemiripan dan alasan rekomendasi
 ```
+
+---
+
+## 🖥️ Demonstrasi Teknis End-to-End (Live Demo)
+
+Rekaman demonstrasi fungsional penuh (*un-cut*) untuk pengujian alur lintas peran — mencakup eksplorasi katalog publik (`FR-02`), autentikasi multi-peran (`FR-01`), rekomendasi personal & buku serupa (`FR-04`), sirkulasi peminjaman & bukti kode QR (`FR-03`), hingga analitik laporan perpustakaan (`FR-05`):
+
+https://github.com/Faiq13/smart-library-recsys/blob/main/docs/smartpustaka-live-demo.mp4
+
+*Dokumentasi skenario dan naskah produksi video tersedia pada [`docs/video-storyboard.md`](docs/video-storyboard.md).*
