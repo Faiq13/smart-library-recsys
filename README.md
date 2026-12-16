@@ -6,7 +6,7 @@ Fondasi full-stack Tugas Besar Rekayasa Perangkat Lunak. Backend memakai FastAPI
 
 Tonton ringkasan fitur utama **SmartPustaka** — mulai dari pemantauan stok buku kampus secara *real-time*, sistem rekomendasi cerdas berbasis riwayat bacaan & tren minat (TF-IDF & *Cosine Similarity*), hingga pengajuan sewa daring dengan verifikasi kode QR:
 
-https://github.com/Faiq13/smart-library-recsys/blob/main/docs/smartpustaka-promo-60s.mp4
+https://github.com/user-attachments/assets/28519889-e881-4687-99af-e0eef9785973
 
 > 🌐 **Akses Aplikasi Live:** [https://smartpustaka.vercel.app/](https://smartpustaka.vercel.app/)
 
@@ -191,6 +191,6 @@ sequenceDiagram
 
 Rekaman demonstrasi fungsional penuh (*un-cut*) untuk pengujian alur lintas peran — mencakup eksplorasi katalog publik (`FR-02`), autentikasi multi-peran (`FR-01`), rekomendasi personal & buku serupa (`FR-04`), sirkulasi peminjaman & bukti kode QR (`FR-03`), hingga analitik laporan perpustakaan (`FR-05`):
 
-https://github.com/Faiq13/smart-library-recsys/blob/main/docs/smartpustaka-live-demo.mp4
+https://github.com/user-attachments/assets/92c6e578-c64d-4793-bc1f-1e9467247a5c
 
 *Dokumentasi skenario dan naskah produksi video tersedia pada [`docs/video-storyboard.md`](docs/video-storyboard.md).*
